@@ -10,6 +10,10 @@ Après le clone, une seule fois :
 
 Cette commande active un contrôle avant chaque commit. Il refuse les fichiers de l'échantillon client et tout fichier de plus de 1 Mo.
 
+## Suivi des KPI
+
+Indicateurs calculés chaque lundi à partir de Linear et de GitHub : voir kpi/README.md.
+
 ## Données du client
 
 L'échantillon fourni par le client n'est pas diffusable. Il ne va jamais dans Git, ni dans une PR, ni dans un outil en ligne.
