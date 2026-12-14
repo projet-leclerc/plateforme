@@ -33,7 +33,7 @@ Si un fichier de l'échantillon a été poussé, prévenez l'équipe tout de sui
 - main : versions montrées au client.
 - develop : intégration du travail en cours.
 
-Ces deux branches sont protégées : aucune modification directe, tout passe par une PR approuvée par un autre membre de l'équipe.
+Ces deux branches sont protégées : aucune modification directe, tout passe par une PR approuvée par un autre membre de l'équipe. Seul l'administrateur du dépôt peut fusionner une PR sans approbation.
 
 Une branche de travail part de develop et porte le type de travail puis le numéro du ticket Linear :
 
