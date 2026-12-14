@@ -1,0 +1,185 @@
+{
+ "date": "2026-12-14",
+ "kpi": [
+  {
+   "famille": "Périmètre et délais",
+   "code": "K1",
+   "nom": "Avancement du périmètre engagé",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "100 % à la fin de l'incrément 4",
+   "statut": "info",
+   "detail": "0 / 0 points terminés ; fonctionnalités indispensables : n.d. ; 16 ticket(s) sans estimation"
+  },
+  {
+   "famille": "Périmètre et délais",
+   "code": "K2",
+   "nom": "Tenue du planning",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "≥ 0,90",
+   "statut": "nd",
+   "detail": "0 points faits pour 0 prévus à date"
+  },
+  {
+   "famille": "Périmètre et délais",
+   "code": "K3",
+   "nom": "Vélocité et date d'achèvement projetée",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "achèvement ≤ 16/07/2027",
+   "statut": "nd",
+   "detail": "pas encore d'itération terminée"
+  },
+  {
+   "famille": "Périmètre et délais",
+   "code": "K4",
+   "nom": "Fiabilité des engagements d'itération",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "≥ 80 %",
+   "statut": "nd",
+   "detail": "moyenne des 3 dernières itérations"
+  },
+  {
+   "famille": "Périmètre et délais",
+   "code": "K5",
+   "nom": "Dérive du périmètre",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "≤ +10 %, tout ajout arbitré",
+   "statut": "nd",
+   "detail": "0 points aujourd'hui contre 0 en référence"
+  },
+  {
+   "famille": "Qualité",
+   "code": "K6",
+   "nom": "Réussite de l'intégration continue",
+   "valeur": "100 %",
+   "brut": 1.0,
+   "cible": "≥ 90 %",
+   "statut": "ok",
+   "detail": "6 exécutions sur la branche principale, 30 j"
+  },
+  {
+   "famille": "Qualité",
+   "code": "K7",
+   "nom": "Couverture des tests",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "≥ 70 %",
+   "statut": "nd",
+   "detail": "lignes couvertes, dernier rapport de CI"
+  },
+  {
+   "famille": "Qualité",
+   "code": "K8",
+   "nom": "Anomalies bloquantes ouvertes",
+   "valeur": "0",
+   "brut": 0,
+   "cible": "0",
+   "statut": "ok",
+   "detail": "Bloquante: 0 ; Majeure: 0 ; Mineure: 0 ; Non qualifiée: 0"
+  },
+  {
+   "famille": "Qualité",
+   "code": "K9",
+   "nom": "Délai médian de correction",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "≤ 5 jours",
+   "statut": "nd",
+   "detail": "0 anomalies fermées sur 30 j"
+  },
+  {
+   "famille": "Développement et revue",
+   "code": "K10",
+   "nom": "Pull requests relues par un humain",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "100 %",
+   "statut": "nd",
+   "detail": "0 PR fusionnées depuis le début ; part de l'agent : n.d."
+  },
+  {
+   "famille": "Développement et revue",
+   "code": "K11",
+   "nom": "Délai médian de revue",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "≤ 48 h",
+   "statut": "nd",
+   "detail": "0 PR fusionnées sur 30 j"
+  },
+  {
+   "famille": "Client et budget",
+   "code": "K12",
+   "nom": "Validation en recette client",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "≥ 80 %",
+   "statut": "nd",
+   "detail": "0 validée(s), 0 refusée(s)"
+  },
+  {
+   "famille": "Client et budget",
+   "code": "K13",
+   "nom": "Satisfaction des référents adhérents",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "≥ 4 / 5",
+   "statut": "nd",
+   "detail": "saisie manuelle, suivi interne non publié"
+  },
+  {
+   "famille": "Client et budget",
+   "code": "K14",
+   "nom": "Écart de charge",
+   "valeur": "n.d.",
+   "brut": null,
+   "cible": "≤ +10 %",
+   "statut": "nd",
+   "detail": "saisie manuelle, suivi interne non publié"
+  },
+  {
+   "famille": "Client et budget",
+   "code": "K15",
+   "nom": "Minutes de CI consommées",
+   "valeur": "4 min",
+   "brut": 3.5166666666666666,
+   "cible": "suivi de tendance (sobriété)",
+   "statut": "info",
+   "detail": "toutes les exécutions sur 30 j, durée approchée"
+  }
+ ],
+ "velocites": [],
+ "fin_projet": "2027-07-16",
+ "anomalies_ouvertes": [],
+ "increments": [
+  {
+   "nom": "Incrément 0",
+   "debut": "2027-03-01",
+   "fin": "2027-03-12"
+  },
+  {
+   "nom": "Incrément 1",
+   "debut": "2027-03-15",
+   "fin": "2027-04-09"
+  },
+  {
+   "nom": "Incrément 2",
+   "debut": "2027-04-12",
+   "fin": "2027-05-07"
+  },
+  {
+   "nom": "Incrément 3",
+   "debut": "2027-05-10",
+   "fin": "2027-06-04"
+  },
+  {
+   "nom": "Incrément 4",
+   "debut": "2027-06-07",
+   "fin": "2027-07-16"
+  }
+ ]
+}
