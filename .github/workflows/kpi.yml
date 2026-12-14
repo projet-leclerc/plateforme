@@ -1,0 +1,56 @@
+# Suivi automatisé des KPI du projet.
+# Chaque lundi à 6 h UTC (7 h à Paris en hiver, 8 h en été), calcule les
+# indicateurs à partir de Linear et de GitHub, publie le tableau de bord sur la
+# branche gh-pages et commente ou ouvre le ticket Linear « Alerte KPI ».
+name: Suivi des KPI
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write        # pousser la branche gh-pages
+  pull-requests: read    # PR et relectures
+  actions: read          # exécutions de CI
+
+concurrency:
+  group: suivi-kpi
+  cancel-in-progress: false
+
+jobs:
+  kpi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Récupérer l'historique publié (branche gh-pages)
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch --depth 1 origin gh-pages:gh-pages
+            git worktree add site gh-pages
+          else
+            git worktree add --detach site
+            git -C site checkout -q --orphan gh-pages
+            git -C site rm -rfq .
+          fi
+
+      - name: Calculer les indicateurs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+        run: |
+          python3 kpi/kpi.py --config kpi/config.json --sortie site
+          cat resume.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier le tableau de bord
+        working-directory: site
+        run: |
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "KPI : relevé du $(date +%F)" || echo "Rien à publier"
+          git push -q origin HEAD:gh-pages

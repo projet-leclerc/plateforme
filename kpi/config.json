@@ -1,0 +1,52 @@
+{
+  "_commentaire": "Paramétrage du suivi des KPI. Un incrément = un projet Linear dont le nom commence par le nom de l'incrément.",
+  "depot": "projet-leclerc/plateforme",
+  "linear": { "equipe": "LEC" },
+  "branche_principale": "develop",
+  "workflow_kpi_nom": "Suivi des KPI",
+  "date_debut_projet": "2027-03-01",
+  "increments": [
+    { "nom": "Incrément 0", "debut": "2027-03-01", "fin": "2027-03-12" },
+    { "nom": "Incrément 1", "debut": "2027-03-15", "fin": "2027-04-09" },
+    { "nom": "Incrément 2", "debut": "2027-04-12", "fin": "2027-05-07" },
+    { "nom": "Incrément 3", "debut": "2027-05-10", "fin": "2027-06-04" },
+    { "nom": "Incrément 4", "debut": "2027-06-07", "fin": "2027-07-16" }
+  ],
+  "points_reference": null,
+  "champs": {
+    "priorite": "Priorité",
+    "type": "Type",
+    "severite": "Sévérité",
+    "recette": "Recette client",
+    "lot": "Lot"
+  },
+  "valeurs": {
+    "statut_termine": ["Done"],
+    "type_anomalie": "Anomalie",
+    "priorite_indispensable": "Indispensable",
+    "priorite_hors_perimetre": "Hors périmètre",
+    "recette_validee": "Validée",
+    "recette_refusee": "Refusée",
+    "severite_ordre": ["Bloquante", "Majeure", "Mineure"]
+  },
+  "agent": {
+    "prefixe_branche": "claude/",
+    "etiquette": "agent-claude",
+    "comptes": ["claude[bot]", "github-actions[bot]"]
+  },
+  "seuils": {
+    "tenue_planning": { "ok": 0.9, "alerte": 0.8 },
+    "fiabilite_iteration": { "ok": 0.8, "alerte": 0.6 },
+    "derive_perimetre": { "ok": 0.1, "alerte": 0.2 },
+    "reussite_ci": { "ok": 0.9, "alerte": 0.75 },
+    "couverture": { "ok": 0.7, "alerte": 0.5 },
+    "anomalies_bloquantes": { "ok": 0, "alerte": 1 },
+    "delai_correction_jours": { "ok": 5, "alerte": 10 },
+    "pr_relues": { "ok": 1.0, "alerte": 0.95 },
+    "delai_pr_heures": { "ok": 48, "alerte": 96 },
+    "validation_recette": { "ok": 0.8, "alerte": 0.6 },
+    "satisfaction": { "ok": 4.0, "alerte": 3.0 },
+    "ecart_budget": { "ok": 0.1, "alerte": 0.2 }
+  },
+  "fenetre_jours": 30
+}
