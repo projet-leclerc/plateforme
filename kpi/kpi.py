@@ -171,7 +171,8 @@ def collecter_linear(cle: str, cfg: dict) -> tuple[list[dict], list[dict]]:
             items.append({
                 "id": n["id"],
                 "numero": n["identifier"],
-                "url": n["url"],
+                # L'URL Linear se termine par le titre du ticket, qui ne doit pas être publié.
+                "url": f'{n["url"].split("/issue/")[0]}/issue/{n["identifier"]}',
                 "ouvert_le": n["createdAt"],
                 "ferme_le": n["completedAt"],
                 "statut": n["state"]["name"],
@@ -345,6 +346,23 @@ def calculer(d: dict, cfg: dict, historique: list[dict], aujourd_hui: dt.date) -
         velocites.append({"iteration": it["titre"], "debut": it["debut"], "fin": fin_it.isoformat(),
                           "points": pts(faits), "engages": sum(engages.values()),
                           "fiabilite": (tenus / sum(engages.values())) if sum(engages.values()) else None})
+
+    # Itération du moment : la première qui n'est pas finie au jour du relevé.
+    iteration = None
+    for it in iterations:
+        fin_it = jour(it["debut"]) + dt.timedelta(days=it["duree"] - 1)
+        if fin_it >= aujourd_hui:
+            du_cycle = [i for i in perimetre if i["iteration"] == it["titre"]]
+            iteration = {"titre": it["titre"], "debut": it["debut"], "fin": fin_it.isoformat(),
+                         "engages": pts(du_cycle), "faits": pts([i for i in du_cycle if i["termine"]])}
+            break
+
+    # Règle 1 du README : un ticket entre dans un cycle avec estimation, priorité et incrément.
+    a_faire = [i for i in items if i["iteration"] and not i["termine"] and i["type"] != v["type_anomalie"]]
+    a_completer = {"sans_estimation": sum(not i["points"] for i in a_faire),
+                   "sans_priorite": sum(not i["priorite"] for i in a_faire),
+                   "hors_increment": sum(i["increment"] not in noms_inc for i in a_faire)}
+
     recentes = [x["points"] for x in velocites[-3:]]
     vel_moy = statistics.mean(recentes) if recentes else None
     fin_projet = max(jour(i["fin"]) for i in cfg["increments"])
@@ -453,7 +471,8 @@ def calculer(d: dict, cfg: dict, historique: list[dict], aujourd_hui: dt.date) -
         "fin_projet": fin_projet.isoformat(), "anomalies_ouvertes": [
             {"numero": a["numero"], "url": a["url"], "severite": a["severite"] or "Non qualifiée"}
             for a in sorted(ouvertes, key=lambda a: ordre.index(a["severite"]) if a["severite"] in ordre else 99)],
-        "increments": cfg["increments"],
+        "increments": cfg["increments"], "projection": projection,
+        "iteration": iteration, "a_completer": a_completer,
     }
 
 
@@ -484,35 +503,69 @@ def alertes_markdown(r: dict) -> str:
     return "\n".join(lignes) + "\n"
 
 
+JOURS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+        "novembre", "décembre")
+ICONES_SVG = {
+    "alerte": '<circle cx="7" cy="7" r="7" fill="#d3302f"/><path d="M4.8 4.8l4.4 4.4M9.2 4.8l-4.4 4.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+    "attention": '<path d="M7 1l6.5 12H.5z" fill="#b95d00"/><path d="M7 5.5v3.2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="10.8" r=".9" fill="#fff"/>',
+    "ok": '<circle cx="7" cy="7" r="7" fill="#1c781a"/><path d="M4 7.2l2 2 4-4.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    "info": '<circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><circle cx="7" cy="7" r="2" fill="#606060"/>',
+    "nd": '<circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><path d="M4.5 7h5" stroke="#606060" stroke-width="1.5" stroke-linecap="round"/>',
+}
+
+
+def date_longue(d: dt.date) -> str:
+    return f"{JOURS[d.weekday()]} {'1er' if d.day == 1 else d.day} {MOIS[d.month - 1]} {d.year}"
+
+
+def icone(statut: str) -> str:
+    return f'<svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">{ICONES_SVG[statut]}</svg>'
+
+
 def svg_burnup(hist: list[dict], r: dict) -> str:
     if len(hist) < 2:
         return '<p class="vide">Le burn-up s\'affichera après deux relevés hebdomadaires.</p>'
-    L, H, g, d_, h_, b = 760, 280, 48, 24, 16, 32
+    L, H, g, d_, h_, b = 760, 300, 48, 24, 24, 36
     d0 = jour(hist[0]["date"])
     dfin = max(jour(r["fin_projet"]), jour(hist[-1]["date"]))
     vmax = max(max(x["total"] for x in hist), 1) * 1.1
     X = lambda d: g + (jour(d) - d0).days / max((dfin - d0).days, 1) * (L - g - d_)
     Y = lambda v: H - b - v / vmax * (H - b - h_)
     ligne = lambda cle: " ".join(f"{X(x['date']):.1f},{Y(x[cle]):.1f}" for x in hist)
-    parties = [f'<svg viewBox="0 0 {L} {H}" class="graphe" role="img" aria-label="Burn-up du périmètre">']
+    der = hist[-1]
+    parties = [f'<svg viewBox="0 0 {L} {H}" class="graphe" role="img" aria-label="Burn-up : {der["fait"]:g} points '
+               f'terminés sur {der["total"]:g} au {jour(der["date"]):%d/%m/%Y}, pour {der["prevu"]:g} prévus à date">']
     for i in range(5):
         v = vmax / 1.1 * i / 4
-        parties.append(f'<line x1="{g}" x2="{L - d_}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" class="grille"/>'
-                       f'<text x="{g - 6}" y="{Y(v) + 4:.1f}" class="axe" text-anchor="end">{v:.0f}</text>')
+        parties.append(f'<line x1="{g}" x2="{L - d_}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" class="{"base" if i == 0 else "grille"}"/>'
+                       f'<text x="{g - 8}" y="{Y(v) + 4:.1f}" class="axe" text-anchor="end">{v:.0f}</text>')
     for inc in r["increments"]:
         x = X(inc["fin"])
         parties.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{h_}" y2="{H - b}" class="jalon"/>'
                        f'<text x="{x:.1f}" y="{H - 12}" class="axe" text-anchor="middle">fin {html.escape(inc["nom"].replace("Incrément ", "inc. "))}</text>')
     parties.append(f'<polyline points="{ligne("prevu")}" class="s-prevu"/>')
     parties.append(f'<polyline points="{ligne("total")}" class="s-total"/>')
+    if r["projection"]:
+        d_der, d_proj = jour(der["date"]), jour(r["projection"])
+        fin_trait, v_fin = d_proj, der["total"]
+        if d_proj > dfin:  # projection bornée à la fin de l'axe, sa date reste écrite
+            fin_trait = dfin
+            v_fin = der["fait"] + (der["total"] - der["fait"]) * (dfin - d_der).days / (d_proj - d_der).days
+        x_fin = X(fin_trait.isoformat())
+        # Date écrite à droite du trait, ou au-dessus quand il touche le bord du graphique.
+        x_txt, y_txt, ancre = (x_fin - 4, Y(v_fin) - 10, "end") if x_fin > L - 180 else (x_fin + 8, Y(v_fin) + 4, "start")
+        parties.append(f'<polyline points="{X(der["date"]):.1f},{Y(der["fait"]):.1f} {x_fin:.1f},{Y(v_fin):.1f}" class="s-projection"/>'
+                       f'<text x="{x_txt:.1f}" y="{y_txt:.1f}" class="axe" text-anchor="{ancre}">projection : {d_proj:%d/%m/%Y}</text>')
     parties.append(f'<polyline points="{ligne("fait")}" class="s-fait"/>')
     for x in hist:
         parties.append(f'<g class="pt"><rect x="{X(x["date"]) - 8:.1f}" y="{h_}" width="16" height="{H - b - h_}" fill="transparent"/>'
                        f'<circle cx="{X(x["date"]):.1f}" cy="{Y(x["fait"]):.1f}" r="4" class="m-fait"/>'
                        f'<title>{jour(x["date"]):%d/%m} : {x["fait"]:g} faits, {x["prevu"]:g} prévus, {x["total"]:g} au périmètre</title></g>')
-    der = hist[-1]
-    parties.append(f'<text x="{X(der["date"]) + 6:.1f}" y="{Y(der["fait"]) + 4:.1f}" class="etiq">Terminé</text>')
-    parties.append(f'<text x="{X(der["date"]) + 6:.1f}" y="{Y(der["total"]) - 6:.1f}" class="etiq">Périmètre</text>')
+    a_droite = X(der["date"]) > L - 180
+    ancre, dx = ("end", -10) if a_droite else ("start", 10)
+    parties.append(f'<text x="{X(der["date"]) + dx:.1f}" y="{Y(der["fait"]) + 18:.1f}" class="etiq" text-anchor="{ancre}">{der["fait"]:g} terminés</text>')
+    parties.append(f'<text x="{X(der["date"]) + dx:.1f}" y="{Y(der["total"]) - 8:.1f}" class="etiq" text-anchor="{ancre}">{der["total"]:g} au périmètre</text>')
     parties.append("</svg>")
     return "".join(parties)
 
@@ -520,98 +573,260 @@ def svg_burnup(hist: list[dict], r: dict) -> str:
 def svg_velocite(vel: list[dict]) -> str:
     if not vel:
         return '<p class="vide">La vélocité s\'affichera à la fin de la première itération.</p>'
-    L, H, g, b, h_ = 760, 240, 48, 40, 16
+    L, H, g, b, h_ = 520, 200, 36, 32, 12
     vmax = max(max(max(x["points"], x["engages"]) for x in vel), 1) * 1.15
-    larg = (L - g - 16) / len(vel)
+    larg = (L - g - 8) / len(vel)
     Y = lambda v: H - b - v / vmax * (H - b - h_)
-    parties = [f'<svg viewBox="0 0 {L} {H}" class="graphe" role="img" aria-label="Vélocité par itération">']
+    resume = ", ".join(f"{x['points']:g} points terminés sur {x['engages']:g} engagés à {x['iteration']}" for x in vel[-3:])
+    parties = [f'<svg viewBox="0 0 {L} {H}" class="graphe etroit" role="img" aria-label="Vélocité : {html.escape(resume)}">']
     for i in range(4):
         v = vmax / 1.15 * i / 3
-        parties.append(f'<line x1="{g}" x2="{L - 16}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" class="grille"/>'
+        parties.append(f'<line x1="{g}" x2="{L - 8}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" class="{"base" if i == 0 else "grille"}"/>'
                        f'<text x="{g - 6}" y="{Y(v) + 4:.1f}" class="axe" text-anchor="end">{v:.0f}</text>')
     for i, x in enumerate(vel):
         cx = g + i * larg + larg / 2
-        w = min(28, larg * 0.32)
-        fiab = pct(x["fiabilite"])
+        w = min(16, larg * 0.32)
+        numero = x["iteration"].rsplit(" ", 1)[-1]
+        court = f"C{numero}" if numero.isdigit() else x["iteration"]
         parties.append(
             f'<g class="pt"><rect x="{cx - w - 1:.1f}" y="{Y(x["engages"]):.1f}" width="{w:.1f}" height="{H - b - Y(x["engages"]):.1f}" rx="3" class="b-engage"/>'
             f'<rect x="{cx + 1:.1f}" y="{Y(x["points"]):.1f}" width="{w:.1f}" height="{H - b - Y(x["points"]):.1f}" rx="3" class="b-fait"/>'
-            f'<text x="{cx:.1f}" y="{H - b + 16}" class="axe" text-anchor="middle">{html.escape(x["iteration"])}</text>'
-            f'<title>{html.escape(x["iteration"])} : {x["engages"]:g} points engagés, {x["points"]:g} terminés (engagements tenus {fiab})</title></g>')
+            f'<text x="{cx:.1f}" y="{H - b + 18}" class="axe" text-anchor="middle">{html.escape(court)}</text>'
+            f'<title>{html.escape(x["iteration"])} : {x["engages"]:g} points engagés, {x["points"]:g} terminés (engagements tenus {pct(x["fiabilite"])})</title></g>')
     parties.append("</svg>")
     return "".join(parties)
 
 
 def page_html(r: dict, hist: list[dict], depot: str) -> str:
-    familles: dict[str, list] = {}
-    for k in r["kpi"]:
-        familles.setdefault(k["famille"], []).append(k)
-    blocs = []
-    for fam, ks in familles.items():
-        tuiles = "".join(
-            f'<article class="tuile"><header><span class="code">{k["code"]}</span>'
-            f'<span class="etat e-{k["statut"]}">{ICONES[k["statut"]]} {LIBELLES[k["statut"]]}</span></header>'
-            f'<h3>{html.escape(k["nom"])}</h3><p class="valeur">{html.escape(k["valeur"])}</p>'
-            f'<p class="cible">Cible : {html.escape(k["cible"])}</p><p class="detail">{html.escape(k["detail"])}</p></article>'
-            for k in ks)
-        blocs.append(f'<section><h2>{html.escape(fam)}</h2><div class="grille-tuiles">{tuiles}</div></section>')
+    aujourd_hui = jour(r["date"])
+    kpi = {k["code"]: k for k in r["kpi"]}
+    compte = lambda statut: sum(k["statut"] == statut for k in r["kpi"])
+    pluriel = lambda n, mot: f"{n} {mot}{'s' if n > 1 else ''}"
+
+    # Bloc de gauche : ce qui est à traiter au point d'équipe.
+    alertes = [k for k in r["kpi"] if k["statut"] == "alerte"]
+    a_traiter = alertes + [k for k in r["kpi"] if k["statut"] == "attention"]
+    if not alertes:
+        titre = "Aucun indicateur en alerte"
+    elif len(alertes) == 1:
+        titre = "Un indicateur à traiter"
+    else:
+        titre = f"{len(alertes)} indicateurs à traiter"
+    cartes = "".join(
+        f'<div class="alerte">{icone("alerte")}<div><p class="alerte-titre">{html.escape(k["code"])} {html.escape(k["nom"])} : '
+        f'{html.escape(k["valeur"])}, cible {html.escape(k["cible"])}</p><p class="sec">{html.escape(k["detail"])}</p></div></div>'
+        for k in alertes)
+    if alertes:
+        cartes += '<p class="sec">Au point d\'équipe, pour chacun : cause, action, responsable, notés dans le ticket Linear « Alerte KPI ».</p>'
+    synthese = ", ".join(t for n, t in [
+        (compte("alerte"), f"{compte('alerte')} en alerte"),
+        (compte("attention"), f"{compte('attention')} à surveiller"),
+        (compte("ok"), pluriel(compte("ok"), "conforme")),
+        (compte("info"), f"{compte('info')} en simple suivi"),
+        (compte("nd"), pluriel(compte("nd"), "non disponible")),
+    ] if n)
+    ac = r["a_completer"]
+    manques = ", ".join(t for n, t in [
+        (ac["sans_estimation"], f"{ac['sans_estimation']} sans estimation"),
+        (ac["sans_priorite"], f"{ac['sans_priorite']} sans priorité"),
+        (ac["hors_increment"], f"{ac['hors_increment']} hors projet d'incrément"),
+    ] if n)
+    completer = (f'<p class="completer">{icone("attention")}<span>Tickets des cycles à compléter dans Linear : {manques}.</span></p>'
+                 if manques else "")
+
+    # Carte planning : frise des incréments sur une seule échelle calendaire.
+    incs = r["increments"]
+    d0 = min(jour(i["debut"]) for i in incs)
+    d1 = max(jour(i["fin"]) for i in incs) + dt.timedelta(days=1)
+    pos = lambda d: max(0.0, min(1.0, (d - d0).days / (d1 - d0).days)) * 100
+    segments, etiquettes = [], []
+    for inc in incs:
+        deb, fin = jour(inc["debut"]), jour(inc["fin"]) + dt.timedelta(days=1)
+        gauche, largeur = pos(deb), pos(fin) - pos(deb)
+        ecoule = max(0.0, min(1.0, (aujourd_hui - deb).days / (fin - deb).days)) * 100
+        segments.append(f'<div class="seg" style="left:{gauche:.2f}%;width:{largeur:.2f}%;background:linear-gradient('
+                        f'90deg,var(--bleu) {ecoule:.1f}%,var(--bleu-clair) {ecoule:.1f}%)"></div>')
+        prefixe, _, numero = inc["nom"].rpartition(" ")
+        etroit = largeur < 12
+        etiquettes.append(
+            f'<div class="etiq-inc" style="left:{gauche:.2f}%;width:{largeur:.2f}%"><strong>'
+            + ("" if etroit else f'<span class="long">{html.escape(prefixe)} </span>')
+            + f'{html.escape(numero)}</strong>'
+            + ("" if etroit else f'<span class="dates">{deb:%d/%m} au {jour(inc["fin"]):%d/%m}</span>') + '</div>')
+    p_jour = pos(aujourd_hui)
+    cote = " a-gauche" if p_jour < 12 else (" a-droite" if p_jour > 88 else "")
+    if aujourd_hui < d0:
+        semaines = -(-(d0 - aujourd_hui).days // 7)
+        echeance = f"{html.escape(incs[0]['nom'])} le {date_longue(d0)}, dans {pluriel(semaines, 'semaine')}"
+    elif aujourd_hui < d1:
+        echeance = f"Semaine {(aujourd_hui - d0).days // 7 + 1} sur {-(-(d1 - d0).days // 7)}"
+    else:
+        echeance = f"Dernier incrément terminé le {date_longue(d1 - dt.timedelta(days=1))}"
+
+    rel, k3 = r["releve"], kpi["K3"]
+    if rel["total"]:
+        avance = (pct(rel["fait"] / rel["total"]), f"du périmètre terminé, {rel['fait']:g} points sur {rel['total']:g}")
+    else:
+        avance = ("n.d.", "du périmètre terminé : aucun point estimé")
+    if r["projection"]:
+        ecart = (jour(r["fin_projet"]) - jour(r["projection"])).days
+        fin = (f"{jour(r['projection']):%d/%m/%Y}",
+               f"fin projetée, {pluriel(ecart, 'jour')} avant l'échéance" if ecart > 0 else
+               f"fin projetée, {pluriel(-ecart, 'jour')} après l'échéance" if ecart < 0 else "fin projetée, le jour de l'échéance")
+    else:
+        fin = ("n.d.", "fin projetée : pas encore d'itération terminée")
+    vitesse = ((f"{k3['brut']:.0f} points", "par itération, moyenne des 3 dernières") if k3["brut"]
+               else ("n.d.", "vélocité : pas encore d'itération terminée"))
+    chiffres = "".join(f'<div><p class="chiffre">{v}</p><p class="sec">{t}</p></div>' for v, t in (avance, fin, vitesse))
+
+    it, cycle = r["iteration"], ""
+    if it:
+        deb_it, fin_it = jour(it["debut"]), jour(it["fin"])
+        if deb_it > aujourd_hui:
+            quand = "démarre demain" if deb_it == aujourd_hui + dt.timedelta(days=1) else f"démarre le {date_longue(deb_it)}"
+        elif fin_it == aujourd_hui:
+            quand = "se termine aujourd'hui"
+        else:
+            quand = f"en cours, se termine le {date_longue(fin_it)}"
+        cycle = (f'<p class="cycle"><strong>{html.escape(it["titre"])}</strong>, {quand} : '
+                 f'{it["engages"]:g} points engagés, {it["faits"]:g} terminés.</p>')
+
+    # Tableau des indicateurs : ce qui est à traiter d'abord, le reste replié.
+    ligne = lambda k: (
+        f'<tr><td><span class="etat">{icone(k["statut"])}{LIBELLES[k["statut"]]}</span></td>'
+        f'<th scope="row">{html.escape(k["code"])} {html.escape(k["nom"])}</th><td class="num">{html.escape(k["valeur"])}</td>'
+        f'<td class="sec">{html.escape(k["cible"])}</td><td class="sec">{html.escape(k["detail"])}</td></tr>')
+    tableau = lambda ks: (
+        '<div class="defile"><table class="t indicateurs"><thead><tr><th scope="col">État</th><th scope="col">Indicateur</th>'
+        '<th scope="col" class="num">Valeur</th><th scope="col">Cible</th><th scope="col">Détail</th></tr></thead>'
+        f'<tbody>{"".join(ligne(k) for k in ks)}</tbody></table></div>')
+    autres = [k for k in r["kpi"] if k not in a_traiter]
+    if a_traiter:
+        indicateurs = tableau(a_traiter) + (
+            f'<details><summary>Afficher les {len(autres)} autres indicateurs</summary>{tableau(autres)}</details>' if autres else "")
+    else:
+        indicateurs = tableau(r["kpi"])
+
     anomalies = "".join(
-        f'<tr><td>{html.escape(a["severite"])}</td><td>'
+        '<tr><th scope="row">'
         + (f'<a href="{html.escape(a["url"])}">{html.escape(str(a["numero"]))}</a>' if a["url"] else html.escape(str(a["numero"])))
-        + '</td></tr>' for a in r["anomalies_ouvertes"][:20]) or '<tr><td colspan="2">Aucune anomalie ouverte.</td></tr>'
+        + f'</th><td>{html.escape(a["severite"])}</td></tr>' for a in r["anomalies_ouvertes"][:20]
+    ) or '<tr><td colspan="2">Aucune anomalie ouverte.</td></tr>'
+    k9 = kpi["K9"]
     table_hist = "".join(f'<tr><td>{jour(x["date"]):%d/%m/%Y}</td><td>{x["fait"]:g}</td><td>{x["prevu"]:g}</td><td>{x["total"]:g}</td></tr>'
                          for x in reversed(hist))
+    legende_projection = ('<span><i style="border-top:2px dotted var(--bleu)"></i>Projection</span>'
+                          if r["projection"] and len(hist) >= 2 else "")
+    legende_velocite = ('<p class="legende"><span><i class="barre" style="background:#b9c2cb"></i>Engagés</span>'
+                        '<span><i class="barre" style="background:var(--bleu)"></i>Terminés</span></p>' if r["velocites"] else "")
     return f"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Indicateurs du projet</title>
+<title>Suivi du projet, relevé du {aujourd_hui:%d/%m/%Y}</title>
 <style>
-:root {{ color-scheme: light; --fond:#f7f7f5; --surface:#fff; --texte:#191919; --texte2:#666; --trait:#e3e3e0;
-  --s1:#257de0; --s2:#f47230; --neutre:#9c9c9c; --ok:#0aac23; --att:#fbb315; --grave:#f18a59; --crit:#dc3c3d; }}
-@media (prefers-color-scheme: dark) {{ :root {{ color-scheme: dark; --fond:#111; --surface:#191919; --texte:#efefef;
-  --texte2:#9c9c9c; --trait:#2e2e2e; --s1:#338ced; --s2:#e76624; --neutre:#6b6b6b; }} }}
-* {{ box-sizing: border-box; }}
-body {{ margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--fond); color:var(--texte); }}
-main {{ max-width:1120px; margin:0 auto; padding:32px 20px 60px; }}
-h1 {{ font-size:26px; margin:0 0 4px; }} h2 {{ font-size:18px; margin:36px 0 12px; }}
-.sous {{ color:var(--texte2); margin:0; }}
-.grille-tuiles {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }}
-.tuile {{ background:var(--surface); border:1px solid var(--trait); border-radius:10px; padding:14px 16px; }}
-.tuile header {{ display:flex; justify-content:space-between; font-size:12px; color:var(--texte2); }}
-.tuile h3 {{ font-size:14px; font-weight:600; margin:6px 0 2px; }}
-.valeur {{ font-size:28px; font-weight:650; margin:2px 0; font-variant-numeric:tabular-nums; }}
-.cible,.detail {{ font-size:12.5px; color:var(--texte2); margin:2px 0; }}
-.etat {{ font-weight:600; padding:1px 8px; border-radius:99px; border:1px solid currentColor; }}
-.e-ok {{ color:var(--ok); }} .e-attention {{ color:#b07a00; }} .e-alerte {{ color:var(--crit); }} .e-nd,.e-info {{ color:var(--texte2); }}
-@media (prefers-color-scheme: dark) {{ .e-attention {{ color:var(--att); }} }}
-.carte {{ background:var(--surface); border:1px solid var(--trait); border-radius:10px; padding:16px; }}
-.graphe {{ width:100%; height:auto; display:block; }}
-.grille {{ stroke:var(--trait); stroke-width:1; }} .jalon {{ stroke:var(--trait); stroke-dasharray:3 4; }}
-.axe {{ fill:var(--texte2); font-size:11px; }} .etiq {{ fill:var(--texte); font-size:12px; }}
-polyline {{ fill:none; stroke-width:2; stroke-linejoin:round; }}
-.s-fait {{ stroke:var(--s1); }} .s-total {{ stroke:var(--s2); }} .s-prevu {{ stroke:var(--neutre); stroke-dasharray:5 4; }}
-.m-fait {{ fill:var(--s1); stroke:var(--surface); stroke-width:2; }}
-.b-fait {{ fill:var(--s1); }} .b-engage {{ fill:var(--neutre); opacity:.55; }}
-.pt:hover circle {{ r:6; }} .pt:hover rect.b-fait,.pt:hover rect.b-engage {{ opacity:.8; }}
-.legende {{ display:flex; gap:18px; font-size:12.5px; color:var(--texte2); margin:0 0 8px; flex-wrap:wrap; }}
-.legende i {{ display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:6px; }}
-table {{ width:100%; border-collapse:collapse; font-size:13.5px; }}
-td,th {{ text-align:left; padding:6px 8px; border-bottom:1px solid var(--trait); }}
-th {{ color:var(--texte2); font-weight:600; }} a {{ color:var(--s1); }}
-.vide {{ color:var(--texte2); }} details summary {{ cursor:pointer; color:var(--texte2); margin-top:10px; }}
-</style></head><body><main>
-<h1>Indicateurs du projet</h1>
-<p class="sous">Relevé automatique du {jour(r["date"]):%d/%m/%Y} · dépôt {html.escape(depot)} · fin prévue le {jour(r["fin_projet"]):%d/%m/%Y}</p>
-{"".join(blocs)}
-<h2>Burn-up du périmètre engagé (points)</h2>
-<div class="carte"><p class="legende"><span><i style="background:var(--s1)"></i>Terminé</span>
-<span><i style="background:var(--s2)"></i>Périmètre total</span><span><i style="background:var(--neutre)"></i>Prévu à date</span></p>
-{svg_burnup(hist, r)}
-<details><summary>Voir les relevés en tableau</summary><table><tr><th>Date</th><th>Terminé</th><th>Prévu à date</th><th>Périmètre</th></tr>{table_hist}</table></details></div>
-<h2>Vélocité par itération (points)</h2>
-<div class="carte"><p class="legende"><span><i style="background:var(--neutre);opacity:.55;height:10px"></i>Engagés en début d'itération</span>
-<span><i style="background:var(--s1);height:10px"></i>Terminés</span></p>{svg_velocite(r["velocites"])}</div>
-<h2>Anomalies ouvertes</h2>
-<div class="carte"><table><tr><th>Sévérité</th><th>Ticket</th></tr>{anomalies}</table></div>
+:root {{ color-scheme: light; --bleu:#0066cc; --bleu-survol:#0059b3; --bleu-nuit:#0a3561; --bleu-clair:#cce0f5; --orange:#ff6633;
+  --texte:#212529; --texte2:#606060; --filet:#e7e7e7; --fond:#f6f6f6; --blanc:#fff; --gris:#8a8f94; --rayon:6px; }}
+* {{ box-sizing:border-box; }}
+body {{ margin:0; font:15px/1.5 "Roboto", Arial, sans-serif; background:var(--fond); color:var(--texte); }}
+a {{ color:var(--bleu); }} a:hover {{ color:var(--bleu-survol); }}
+p, h1, h2 {{ margin:0; }}
+h1 {{ font-size:32px; line-height:1.1; font-weight:700; letter-spacing:-.01em; }}
+h2 {{ font-size:18px; font-weight:700; }}
+.sec {{ color:var(--texte2); font-size:14px; }}
+.entete {{ background:var(--blanc); border-bottom:1px solid var(--filet); }}
+.entete > div {{ max-width:1180px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; gap:4px 32px; justify-content:space-between; align-items:baseline; }}
+main {{ max-width:1180px; margin:0 auto; padding:28px 20px 48px; display:flex; flex-direction:column; gap:28px; }}
+.ligne {{ display:flex; flex-direction:column; gap:24px; }}
+.resume {{ display:flex; flex-direction:column; gap:16px; }}
+.carte {{ background:var(--blanc); border-radius:var(--rayon); padding:20px; display:flex; flex-direction:column; gap:16px; min-width:0; }}
+.tete {{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 16px; align-items:baseline; }}
+.alerte {{ background:var(--blanc); border-radius:var(--rayon); padding:16px 18px; display:flex; gap:12px; align-items:flex-start; box-shadow:inset 0 0 0 1px #f3c9c8; }}
+.alerte .icone {{ width:22px; height:22px; }}
+.alerte-titre {{ font-weight:700; font-size:16px; margin-bottom:2px; }}
+.completer {{ display:flex; gap:8px; align-items:flex-start; font-size:14px; }}
+.completer .icone {{ margin-top:3px; }}
+.icone {{ flex:none; }}
+.frise {{ position:relative; padding-top:30px; }}
+.repere {{ position:absolute; top:0; height:84px; width:2px; margin-left:-1px; background:var(--bleu-nuit); z-index:1; }}
+.repere span {{ position:absolute; top:0; left:50%; transform:translateX(-50%); background:var(--bleu-nuit); color:#fff; font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px; white-space:nowrap; }}
+.repere.a-gauche span {{ left:0; transform:none; }} .repere.a-droite span {{ left:auto; right:0; transform:none; }}
+.bandeau {{ position:relative; height:48px; }}
+.seg {{ position:absolute; top:0; bottom:0; }}
+.seg:first-child {{ border-radius:var(--rayon) 0 0 var(--rayon); }} .seg:last-child {{ border-radius:0 var(--rayon) var(--rayon) 0; }}
+.etiquettes {{ position:relative; height:40px; margin-top:8px; font-size:13px; line-height:1.4; }}
+.etiq-inc {{ position:absolute; top:0; white-space:nowrap; overflow:hidden; }}
+.etiq-inc strong {{ display:block; }} .etiq-inc .dates {{ color:var(--texte2); }}
+.chiffres {{ display:flex; flex-wrap:wrap; gap:16px 36px; border-top:1px solid var(--filet); padding-top:16px; }}
+.chiffre {{ font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }}
+.chiffres .sec {{ font-size:13px; max-width:24ch; }}
+.cycle {{ font-size:14px; border-top:1px solid var(--filet); padding-top:14px; }}
+.legende {{ display:flex; flex-wrap:wrap; gap:6px 18px; font-size:13px; color:var(--texte2); }}
+.legende span {{ display:inline-flex; align-items:center; gap:6px; }}
+.legende i {{ display:inline-block; width:16px; border-top:2px solid; }}
+.legende i.barre {{ width:10px; height:10px; border:0; border-radius:2px; }}
+.defile {{ overflow-x:auto; max-width:100%; }}
+.graphe {{ display:block; width:100%; min-width:640px; height:auto; }} .graphe.etroit {{ min-width:440px; }}
+.grille {{ stroke:var(--filet); }} .base {{ stroke:#c9ced3; }} .jalon {{ stroke:#d5d9dd; stroke-dasharray:3 4; }}
+.axe {{ fill:var(--texte2); font-size:12px; }} .etiq {{ fill:var(--texte); font-size:13px; font-weight:700; }}
+polyline {{ fill:none; stroke-linejoin:round; }}
+.s-fait {{ stroke:var(--bleu); stroke-width:2.5; }} .s-total {{ stroke:var(--orange); stroke-width:2; }}
+.s-prevu {{ stroke:var(--gris); stroke-width:1.5; stroke-dasharray:6 4; }}
+.s-projection {{ stroke:var(--bleu); stroke-width:1.5; stroke-dasharray:2 5; stroke-linecap:round; }}
+.m-fait {{ fill:var(--bleu); stroke:var(--blanc); stroke-width:2; }}
+.b-fait {{ fill:var(--bleu); }} .b-engage {{ fill:#b9c2cb; }}
+.pt:hover circle {{ r:6; }} .pt:hover rect {{ opacity:.8; }}
+.t {{ width:100%; border-collapse:collapse; font-size:14px; }}
+.t th, .t td {{ text-align:left; padding:11px 12px; border-bottom:1px solid var(--filet); vertical-align:top; }}
+.t thead th {{ font-weight:500; color:var(--texte2); padding-top:0; }}
+.t tbody th {{ font-weight:500; }}
+.t tbody tr:last-child > * {{ border-bottom:0; }}
+.t .num {{ text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }}
+.indicateurs {{ min-width:720px; table-layout:fixed; }}
+.indicateurs thead th:nth-child(1) {{ width:15%; }} .indicateurs thead th:nth-child(2) {{ width:31%; }}
+.indicateurs thead th:nth-child(3) {{ width:12%; }} .indicateurs thead th:nth-child(4) {{ width:16%; }}
+.indicateurs thead th:nth-child(5) {{ width:26%; }}
+.etat {{ display:inline-flex; gap:6px; align-items:center; font-weight:500; }}
+details summary {{ cursor:pointer; color:var(--bleu); font-size:14px; padding:12px 12px 4px; }}
+details[open] summary {{ margin-bottom:8px; }}
+.vide {{ color:var(--texte2); }}
+footer {{ font-size:13px; color:var(--texte2); border-top:1px solid var(--filet); padding-top:16px; }}
+@media (min-width:760px) {{
+  .entete > div {{ padding:16px 32px; }}
+  main {{ padding:40px 32px 64px; gap:36px; }}
+  .carte {{ padding:28px; }}
+  h1 {{ font-size:44px; }}
+  .ligne {{ flex-direction:row; align-items:stretch; }}
+  .ligne > * {{ flex:1 1 0; }} .ligne > .large {{ flex-grow:1.4; }} .planning {{ align-self:flex-start; }}
+}}
+@media (max-width:599px) {{ .etiq-inc .long, .etiq-inc .dates {{ display:none; }} }}
+</style></head><body>
+<header class="entete"><div><p><strong>Plateforme décisionnelle, suivi du projet</strong></p>
+<p class="sec">Relevé du {date_longue(aujourd_hui)}, {html.escape(depot)}</p></div></header>
+<main>
+<section class="ligne">
+<div class="resume"><h1>{titre}</h1>{cartes}
+<p class="sec">Sur les {len(r["kpi"])} indicateurs : {synthese}.</p>{completer}</div>
+<div class="carte large planning"><div class="tete"><h2>Où en est le planning</h2><p class="sec">{echeance}</p></div>
+<div class="frise"><div class="repere{cote}" style="left:{p_jour:.2f}%"><span>Aujourd'hui</span></div>
+<div class="bandeau">{"".join(segments)}</div><div class="etiquettes">{"".join(etiquettes)}</div></div>
+<div class="chiffres">{chiffres}</div>{cycle}</div>
+</section>
+<section class="carte"><div class="tete"><h2>Burn-up du périmètre engagé (points)</h2>
+<p class="legende"><span><i style="border-color:var(--bleu)"></i>Terminé</span><span><i style="border-color:var(--orange)"></i>Périmètre</span>
+<span><i style="border-top:2px dashed var(--gris)"></i>Prévu à date</span>{legende_projection}</p></div>
+<div class="defile">{svg_burnup(hist, r)}</div>
+<details><summary>Voir les relevés en tableau</summary><div class="defile"><table class="t"><thead><tr><th scope="col">Date</th>
+<th scope="col">Terminé</th><th scope="col">Prévu à date</th><th scope="col">Périmètre</th></tr></thead><tbody>{table_hist}</tbody></table></div></details>
+</section>
+<section class="carte"><h2>Les {len(r["kpi"])} indicateurs</h2>{indicateurs}</section>
+<section class="ligne">
+<div class="carte large"><div class="tete"><h2>Vélocité par itération (points)</h2>
+{legende_velocite}</div>
+<div class="defile">{svg_velocite(r["velocites"])}</div></div>
+<div class="carte"><h2>Anomalies ouvertes</h2>
+<div class="defile"><table class="t"><thead><tr><th scope="col">Ticket</th><th scope="col">Sévérité</th></tr></thead><tbody>{anomalies}</tbody></table></div>
+<p class="sec">Délai médian de correction : {html.escape(k9["valeur"])}, cible {html.escape(k9["cible"])}.</p></div>
+</section>
+<footer>Relevé automatique chaque mercredi matin à partir de Linear et de GitHub. Les titres des tickets, la satisfaction des référents et la charge ne sont pas publiés.</footer>
 </main></body></html>
 """
 
@@ -700,7 +915,7 @@ def main() -> int:
     fichier_hist = sortie / "data" / "historique.json"
 
     if args.demo:
-        aujourd_hui = jour(args.date) if args.date else dt.date(2027, 5, 24)
+        aujourd_hui = jour(args.date) if args.date else dt.date(2027, 5, 26)
         donnees, historique = donnees_demo(cfg, aujourd_hui)
         depot = "démonstration (données fictives)"
     else:
