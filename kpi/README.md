@@ -30,7 +30,7 @@ de charge (K14).
 | Estimation | Estimation Fibonacci (1, 2, 3, 5, 8) | K1 à K5 |
 | Terminé | Statut Done ; Canceled et Duplicate sortent du calcul | K1 à K4, K8 |
 | Priorité | Groupe de labels Priorité : Indispensable, Souhaitable, Optionnelle, Hors périmètre | K1 |
-| Type | Groupe de labels Type : Fonctionnalité, Technique, Anomalie | séparer anomalies et périmètre |
+| Type | Groupe de labels Type : Fonctionnalité, Technique, Documentation, Anomalie | séparer anomalies et périmètre |
 | Sévérité | Groupe de labels Sévérité : Bloquante, Majeure, Mineure | K8 |
 | Recette client | Groupe de labels Recette client : À présenter, Validée, Refusée | K12 |
 | Lot | Groupe de labels Lot (optionnel, à créer quand les lots du CDC seront fixés) | aucun pour l'instant |
