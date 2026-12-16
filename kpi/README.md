@@ -59,6 +59,7 @@ Règles d'équipe qui conditionnent la fiabilité des chiffres :
 
 ## Fonctionnement au quotidien
 
+- Pour des chiffres avant le mercredi : bouton « Mettre à jour » du tableau de bord, qui ouvre « Suivi des KPI » dans l'onglet Actions, puis *Run workflow*. Il faut un accès en écriture au dépôt. Ce relevé fait tout ce que fait celui du mercredi : il entre dans l'historique et traite le ticket « Alerte KPI » selon les mêmes règles.
 - Chaque mercredi, le workflow ajoute un relevé à `data/historique.json` (branche `gh-pages`) : c'est cet historique qui trace le burn-up et mesure la fiabilité des engagements. Ne pas supprimer cette branche.
 - La référence du périmètre (K5) est le premier relevé à partir de `date_debut_projet` qui compte des points ; on peut aussi la fixer avec `points_reference`.
 - Si un indicateur passe en alerte, le ticket Linear « Alerte KPI » est commenté, ou créé s'il n'existe pas. Quand tout revient dans les seuils, le ticket reçoit un commentaire mais reste ouvert : il est traité puis fermé au point d'équipe du mercredi (cause, action, responsable).

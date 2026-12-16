@@ -597,7 +597,7 @@ def svg_velocite(vel: list[dict]) -> str:
     return "".join(parties)
 
 
-def page_html(r: dict, hist: list[dict], depot: str) -> str:
+def page_html(r: dict, hist: list[dict], depot: str, lien_maj: str) -> str:
     aujourd_hui = jour(r["date"])
     kpi = {k["code"]: k for k in r["kpi"]}
     compte = lambda statut: sum(k["statut"] == statut for k in r["kpi"])
@@ -733,7 +733,11 @@ h1 {{ font-size:32px; line-height:1.1; font-weight:700; letter-spacing:-.01em; }
 h2 {{ font-size:18px; font-weight:700; }}
 .sec {{ color:var(--texte2); font-size:14px; }}
 .entete {{ background:var(--blanc); border-bottom:1px solid var(--filet); }}
-.entete > div {{ max-width:1180px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; gap:4px 32px; justify-content:space-between; align-items:baseline; }}
+.entete > div {{ max-width:1180px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; gap:4px 32px; justify-content:space-between; align-items:center; }}
+.releve {{ display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }}
+.maj {{ display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border:1px solid var(--bleu); border-radius:var(--rayon); font-size:14px; font-weight:500; text-decoration:none; }}
+.maj:hover {{ background:var(--bleu); color:var(--blanc); }}
+.maj:focus-visible {{ outline:2px solid var(--bleu-nuit); outline-offset:2px; }}
 main {{ max-width:1180px; margin:0 auto; padding:28px 20px 48px; display:flex; flex-direction:column; gap:28px; }}
 .ligne {{ display:flex; flex-direction:column; gap:24px; }}
 .resume {{ display:flex; flex-direction:column; gap:16px; }}
@@ -800,7 +804,8 @@ footer {{ font-size:13px; color:var(--texte2); border-top:1px solid var(--filet)
 @media (max-width:599px) {{ .etiq-inc .long, .etiq-inc .dates {{ display:none; }} }}
 </style></head><body>
 <header class="entete"><div><p><strong>Plateforme décisionnelle, suivi du projet</strong></p>
-<p class="sec">Relevé du {date_longue(aujourd_hui)}, {html.escape(depot)}</p></div></header>
+<div class="releve"><p class="sec">Relevé du {date_longue(aujourd_hui)}, {html.escape(depot)}</p>
+<a class="maj" href="{html.escape(lien_maj)}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>Mettre à jour</a></div></div></header>
 <main>
 <section class="ligne">
 <div class="resume"><h1>{titre}</h1>{cartes}
@@ -826,7 +831,7 @@ footer {{ font-size:13px; color:var(--texte2); border-top:1px solid var(--filet)
 <div class="defile"><table class="t"><thead><tr><th scope="col">Ticket</th><th scope="col">Sévérité</th></tr></thead><tbody>{anomalies}</tbody></table></div>
 <p class="sec">Délai médian de correction : {html.escape(k9["valeur"])}, cible {html.escape(k9["cible"])}.</p></div>
 </section>
-<footer>Relevé automatique chaque mercredi matin à partir de Linear et de GitHub. Les titres des tickets, la satisfaction des référents et la charge ne sont pas publiés.</footer>
+<footer>Relevé automatique chaque mercredi matin à partir de Linear et de GitHub. Pour des chiffres plus tôt : « Mettre à jour » ouvre GitHub, cliquer sur Run workflow (accès en écriture au dépôt requis), puis recharger cette page deux minutes plus tard. Les titres des tickets, la satisfaction des référents et la charge ne sont pas publiés.</footer>
 </main></body></html>
 """
 
@@ -937,7 +942,9 @@ def main() -> int:
     fichier_hist.write_text(json.dumps(historique, ensure_ascii=False))
     (sortie / "data" / "kpi.json").write_text(json.dumps({k: v for k, v in resultat.items() if k != "releve"},
                                                           ensure_ascii=False, indent=1))
-    (sortie / "index.html").write_text(page_html(resultat, historique, depot), encoding="utf-8")
+    (sortie / "index.html").write_text(page_html(resultat, historique, depot,
+                                                     f"https://github.com/{cfg['depot']}/actions/workflows/kpi.yml"),
+                                           encoding="utf-8")
     Path("resume.md").write_text(resume_markdown(resultat), encoding="utf-8")
     if not args.demo:
         alerter_linear(cle, cfg, alertes_markdown(resultat))
