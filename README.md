@@ -12,7 +12,7 @@ Cette commande active un contrôle avant chaque commit. Il refuse les fichiers d
 
 ## Suivi des KPI
 
-Indicateurs calculés chaque lundi à partir de Linear et de GitHub : voir kpi/README.md.
+Indicateurs calculés chaque mercredi matin à partir de Linear et de GitHub : voir kpi/README.md.
 
 ## Données du client
 
