@@ -1,13 +1,13 @@
 # Suivi automatisé des KPI
 
-Chaque lundi, le workflow « Suivi des KPI » calcule les indicateurs du projet à partir
-de Linear (équipe LEC) et de GitHub, puis publie un tableau de bord sur la branche
-`gh-pages`. Personne n'a de tableau à remplir : il suffit que les tickets Linear soient
+Chaque mercredi matin, avant le point d'équipe, le workflow « Suivi des KPI » calcule
+les indicateurs du projet à partir de Linear (équipe LEC) et de GitHub, puis publie un
+tableau de bord sur la branche `gh-pages`. Personne n'a de tableau à remplir : il suffit que les tickets Linear soient
 tenus à jour.
 
 | Fichier | Rôle |
 |---|---|
-| `.github/workflows/kpi.yml` | Workflow planifié (lundi 6 h UTC, soit 7 h à Paris en hiver et 8 h en été) et lançable à la main |
+| `.github/workflows/kpi.yml` | Workflow planifié (mercredi 6 h UTC, soit 7 h à Paris en hiver et 8 h en été) et lançable à la main |
 | `kpi/kpi.py` | Script de calcul, Python standard, aucune dépendance |
 | `kpi/config.json` | Équipe Linear, dates des incréments, noms des groupes de labels, seuils |
 
@@ -26,7 +26,7 @@ de charge (K14).
 | Notion du suivi | Dans Linear | KPI |
 |---|---|---|
 | Incrément | Projet dont le nom commence par « Incrément N », par exemple « Incrément 0 : Cadrage et lancement » | K1, K2, burn-up |
-| Itération | Cycle de 2 semaines, début le lundi | K3, K4 |
+| Itération | Cycle de 2 semaines, du jeudi au mercredi | K3, K4 |
 | Estimation | Estimation Fibonacci (1, 2, 3, 5, 8) | K1 à K5 |
 | Terminé | Statut Done ; Canceled et Duplicate sortent du calcul | K1 à K4, K8 |
 | Priorité | Groupe de labels Priorité : Indispensable, Souhaitable, Optionnelle, Hors périmètre | K1 |
@@ -40,7 +40,7 @@ Les noms doivent être identiques à ceux de `config.json` (`increments`, `champ
 Règles d'équipe qui conditionnent la fiabilité des chiffres :
 
 1. Un ticket du périmètre a toujours une estimation, un projet d'incrément et une priorité avant d'entrer dans un cycle (le tableau de bord signale les tickets sans estimation).
-2. Le cycle est affecté en réunion de lancement d'itération, le lundi matin, avant le relevé.
+2. Le cycle suivant est préparé au point d'équipe du mercredi, la veille de son démarrage.
 3. Une anomalie porte le label Type « Anomalie » et une sévérité.
 4. Après chaque démonstration, le responsable qualité pose le label « Recette client » sur chaque fonctionnalité présentée.
 
@@ -59,9 +59,9 @@ Règles d'équipe qui conditionnent la fiabilité des chiffres :
 
 ## Fonctionnement au quotidien
 
-- Chaque lundi, le workflow ajoute un relevé à `data/historique.json` (branche `gh-pages`) : c'est cet historique qui trace le burn-up et mesure la fiabilité des engagements. Ne pas supprimer cette branche.
+- Chaque mercredi, le workflow ajoute un relevé à `data/historique.json` (branche `gh-pages`) : c'est cet historique qui trace le burn-up et mesure la fiabilité des engagements. Ne pas supprimer cette branche.
 - La référence du périmètre (K5) est le premier relevé à partir de `date_debut_projet` qui compte des points ; on peut aussi la fixer avec `points_reference`.
-- Si un indicateur passe en alerte, le ticket Linear « Alerte KPI » est commenté, ou créé s'il n'existe pas. Quand tout revient dans les seuils, le ticket reçoit un commentaire mais reste ouvert : il est traité puis fermé au point d'équipe du lundi (cause, action, responsable).
+- Si un indicateur passe en alerte, le ticket Linear « Alerte KPI » est commenté, ou créé s'il n'existe pas. Quand tout revient dans les seuils, le ticket reçoit un commentaire mais reste ouvert : il est traité puis fermé au point d'équipe du mercredi (cause, action, responsable).
 - K13 et K14 se suivent hors du dépôt. Le chef de projet tient un CSV local (`date,indicateur,valeur,commentaire`, avec les indicateurs `charge_prevue_jh`, `charge_consommee_jh` en cumul et `satisfaction` sur 5) et le lit avec `--saisie <fichier>` lors d'un calcul local, qui ne publie rien.
 - K6 compte les exécutions de CI sur `develop`, aujourd'hui uniquement le workflow garde-fous. K7 (couverture) reste « n.d. » tant qu'aucune CI de tests ne publie de rapport.
 - Les seuils se règlent dans `config.json` (section `seuils`) ; tout changement passe par une pull request, donc reste tracé.
