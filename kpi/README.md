@@ -1,13 +1,13 @@
 # Suivi automatisé des KPI
 
-Chaque mercredi matin, avant le point d'équipe, le workflow « Suivi des KPI » calcule
+Chaque matin du lundi au vendredi, le workflow « Suivi des KPI » calcule
 les indicateurs du projet à partir de Linear (équipe LEC) et de GitHub, puis publie un
 tableau de bord sur la branche `gh-pages`. Personne n'a de tableau à remplir : il suffit que les tickets Linear soient
 tenus à jour.
 
 | Fichier | Rôle |
 |---|---|
-| `.github/workflows/kpi.yml` | Workflow planifié (mercredi 6 h UTC, soit 7 h à Paris en hiver et 8 h en été) et lançable à la main |
+| `.github/workflows/kpi.yml` | Workflow planifié (du lundi au vendredi à 5 h 17 UTC, soit 6 h 17 à Paris en hiver et 7 h 17 en été) et lançable à la main |
 | `kpi/kpi.py` | Script de calcul, Python standard, aucune dépendance |
 | `kpi/config.json` | Équipe Linear, dates des incréments, noms des groupes de labels, seuils |
 
@@ -59,10 +59,10 @@ Règles d'équipe qui conditionnent la fiabilité des chiffres :
 
 ## Fonctionnement au quotidien
 
-- Pour des chiffres avant le mercredi : bouton « Mettre à jour » du tableau de bord, qui ouvre « Suivi des KPI » dans l'onglet Actions, puis *Run workflow*. Il faut un accès en écriture au dépôt. Ce relevé fait tout ce que fait celui du mercredi : il entre dans l'historique et traite le ticket « Alerte KPI » selon les mêmes règles.
-- Chaque mercredi, le workflow ajoute un relevé à `data/historique.json` (branche `gh-pages`) : c'est cet historique qui trace le burn-up et mesure la fiabilité des engagements. Ne pas supprimer cette branche.
+- Pour des chiffres plus frais dans la journée : bouton « Mettre à jour » du tableau de bord, qui ouvre « Suivi des KPI » dans l'onglet Actions, puis *Run workflow*. Il faut un accès en écriture au dépôt. Ce relevé met la page à jour et entre dans l'historique, sans écrire dans Linear.
+- Chaque jour de semaine, le workflow ajoute un relevé à `data/historique.json` (branche `gh-pages`) : c'est cet historique qui trace le burn-up et mesure la fiabilité des engagements. Ne pas supprimer cette branche. Il n'y a qu'une entrée par date : un relevé lancé à la main remplace celui du matin, y compris la photo d'engagement prise le jeudi, premier jour du cycle (K4).
 - La référence du périmètre (K5) est le premier relevé à partir de `date_debut_projet` qui compte des points ; on peut aussi la fixer avec `points_reference`.
-- Si un indicateur passe en alerte, le ticket Linear « Alerte KPI » est commenté, ou créé s'il n'existe pas. Quand tout revient dans les seuils, le ticket reçoit un commentaire mais reste ouvert : il est traité puis fermé au point d'équipe du mercredi (cause, action, responsable).
+- Au relevé planifié du mercredi, si un indicateur est en alerte, le ticket Linear « Alerte KPI » est commenté, ou créé s'il n'existe pas. Les autres relevés n'écrivent pas dans Linear. Si le relevé du mercredi a échoué, le relancer avec *Re-run jobs*, qui garde son caractère planifié ; un nouveau *Run workflow* n'écrirait pas dans Linear. Quand tout revient dans les seuils, le ticket reçoit un commentaire mais reste ouvert : il est traité puis fermé au point d'équipe du mercredi (cause, action, responsable).
 - K13 et K14 se suivent hors du dépôt. Le chef de projet tient un CSV local (`date,indicateur,valeur,commentaire`, avec les indicateurs `charge_prevue_jh`, `charge_consommee_jh` en cumul et `satisfaction` sur 5) et le lit avec `--saisie <fichier>` lors d'un calcul local, qui ne publie rien.
 - K6 compte les exécutions de CI sur `develop`, aujourd'hui uniquement le workflow garde-fous. K7 (couverture) reste « n.d. » tant qu'aucune CI de tests ne publie de rapport.
 - Les seuils se règlent dans `config.json` (section `seuils`) ; tout changement passe par une pull request, donc reste tracé.

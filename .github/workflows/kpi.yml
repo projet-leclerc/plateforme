@@ -1,13 +1,13 @@
 # Suivi automatisé des KPI du projet.
-# Chaque mercredi à 6 h UTC (7 h à Paris en hiver, 8 h en été), avant le point
-# d'équipe, calcule les indicateurs à partir de Linear et de GitHub, publie le
-# tableau de bord sur la branche gh-pages et commente ou ouvre le ticket Linear
-# « Alerte KPI ».
+# Chaque matin du lundi au vendredi à 5 h 17 UTC (6 h 17 à Paris en hiver, 7 h 17
+# en été), calcule les indicateurs à partir de Linear et de GitHub et publie le
+# tableau de bord sur la branche gh-pages. Le relevé planifié du mercredi, jour du
+# point d'équipe, commente ou ouvre aussi le ticket Linear « Alerte KPI ».
 name: Suivi des KPI
 
 on:
   schedule:
-    - cron: "0 6 * * 3"
+    - cron: "17 5 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -53,5 +53,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "KPI : relevé du $(date +%F)" || echo "Rien à publier"
+          git commit -q -m "KPI : relevé du $(TZ=Europe/Paris date +%F)" || echo "Rien à publier"
           git push -q origin HEAD:gh-pages
