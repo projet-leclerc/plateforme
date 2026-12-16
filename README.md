@@ -10,6 +10,10 @@ Après le clone, une seule fois :
 
 Cette commande active un contrôle avant chaque commit. Il refuse les fichiers de l'échantillon client et tout fichier de plus de 1 Mo.
 
+## Suivi des KPI
+
+Indicateurs calculés chaque mercredi matin à partir de Linear et de GitHub : voir kpi/README.md.
+
 ## Données du client
 
 L'échantillon fourni par le client n'est pas diffusable. Il ne va jamais dans Git, ni dans une PR, ni dans un outil en ligne.
@@ -29,7 +33,7 @@ Si un fichier de l'échantillon a été poussé, prévenez l'équipe tout de sui
 - main : versions montrées au client.
 - develop : intégration du travail en cours.
 
-Ces deux branches sont protégées : aucune modification directe, tout passe par une PR approuvée par un autre membre de l'équipe.
+Ces deux branches sont protégées : aucune modification directe, tout passe par une PR approuvée par un autre membre de l'équipe. Seul l'administrateur du dépôt peut fusionner une PR sans approbation.
 
 Une branche de travail part de develop et porte le type de travail puis le numéro du ticket Linear :
 
