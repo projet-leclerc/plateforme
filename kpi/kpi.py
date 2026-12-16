@@ -10,7 +10,8 @@ CI et le rapport de couverture, ajoute un relevé à l'historique, publie :
   - <sortie>/data/historique.json relevés successifs (burn-up, engagements)
   - resume.md                     résumé pour le récapitulatif du workflow
 
-puis commente ou ouvre le ticket Linear « Alerte KPI » si un indicateur est en alerte.
+puis, au relevé planifié du mercredi seulement, commente ou ouvre le ticket Linear
+« Alerte KPI » si un indicateur est en alerte.
 
 Uniquement la bibliothèque standard de Python : rien à installer.
 
@@ -251,7 +252,8 @@ def collecter_ci(gh: GitHub, cfg: dict) -> list[dict]:
                          created=f">={depuis}")
     resultat = []
     for r in runs:
-        if r["name"] == cfg["workflow_kpi_nom"] or r["status"] != "completed":
+        # Le relevé KPI et le déploiement de sa page ne comptent pas dans la CI du projet.
+        if r["name"] in (cfg["workflow_kpi_nom"], "pages build and deployment") or r["status"] != "completed":
             continue
         debut, fin = instant(r.get("run_started_at")), instant(r.get("updated_at"))
         resultat.append({
@@ -525,7 +527,7 @@ def icone(statut: str) -> str:
 
 def svg_burnup(hist: list[dict], r: dict) -> str:
     if len(hist) < 2:
-        return '<p class="vide">Le burn-up s\'affichera après deux relevés hebdomadaires.</p>'
+        return '<p class="vide">Le burn-up s\'affichera après deux relevés.</p>'
     L, H, g, d_, h_, b = 760, 300, 48, 24, 24, 36
     d0 = jour(hist[0]["date"])
     dfin = max(jour(r["fin_projet"]), jour(hist[-1]["date"]))
@@ -558,7 +560,10 @@ def svg_burnup(hist: list[dict], r: dict) -> str:
         parties.append(f'<polyline points="{X(der["date"]):.1f},{Y(der["fait"]):.1f} {x_fin:.1f},{Y(v_fin):.1f}" class="s-projection"/>'
                        f'<text x="{x_txt:.1f}" y="{y_txt:.1f}" class="axe" text-anchor="{ancre}">projection : {d_proj:%d/%m/%Y}</text>')
     parties.append(f'<polyline points="{ligne("fait")}" class="s-fait"/>')
+    # Un point par semaine (le relevé du mercredi) et le dernier, sinon les points quotidiens se chevauchent.
     for x in hist:
+        if jour(x["date"]).weekday() != 2 and x is not der:
+            continue
         parties.append(f'<g class="pt"><rect x="{X(x["date"]) - 8:.1f}" y="{h_}" width="16" height="{H - b - h_}" fill="transparent"/>'
                        f'<circle cx="{X(x["date"]):.1f}" cy="{Y(x["fait"]):.1f}" r="4" class="m-fait"/>'
                        f'<title>{jour(x["date"]):%d/%m} : {x["fait"]:g} faits, {x["prevu"]:g} prévus, {x["total"]:g} au périmètre</title></g>')
@@ -831,7 +836,7 @@ footer {{ font-size:13px; color:var(--texte2); border-top:1px solid var(--filet)
 <div class="defile"><table class="t"><thead><tr><th scope="col">Ticket</th><th scope="col">Sévérité</th></tr></thead><tbody>{anomalies}</tbody></table></div>
 <p class="sec">Délai médian de correction : {html.escape(k9["valeur"])}, cible {html.escape(k9["cible"])}.</p></div>
 </section>
-<footer>Relevé automatique chaque mercredi matin à partir de Linear et de GitHub. Pour des chiffres plus tôt : « Mettre à jour » ouvre GitHub, cliquer sur Run workflow (accès en écriture au dépôt requis), puis recharger cette page deux minutes plus tard. Les titres des tickets, la satisfaction des référents et la charge ne sont pas publiés.</footer>
+<footer>Relevé automatique chaque matin, du lundi au vendredi, à partir de Linear et de GitHub. Pour des chiffres plus frais dans la journée : « Mettre à jour » ouvre GitHub, cliquer sur Run workflow (accès en écriture au dépôt requis), puis recharger cette page deux minutes plus tard. Les titres des tickets, la satisfaction des référents et la charge ne sont pas publiés.</footer>
 </main></body></html>
 """
 
@@ -887,16 +892,17 @@ def donnees_demo(cfg: dict, aujourd_hui: dt.date) -> tuple[dict, list[dict]]:
               {"date": "2027-04-09", "indicateur": "satisfaction", "valeur": "4.2"}]
     donnees = {"items": items, "iterations": iterations, "prs": prs, "ci": ci, "couverture": 0.66, "saisie": saisie}
 
-    # Historique hebdomadaire reconstitué à partir des dates de clôture.
-    hist, d = [], debut
-    while d < aujourd_hui:
+    # Historique des jours de semaine reconstitué à partir des dates de clôture.
+    hist, d = [], debut - dt.timedelta(days=1)
+    while (d := d + dt.timedelta(days=1)) < aujourd_hui:
+        if d.weekday() > 4:
+            continue
         etat = []
         for i in items:
             ferme = jour(i["ferme_le"]) if i["ferme_le"] else None
             etat.append(dict(i, statut="Done" if ferme and ferme <= d else "En cours", ferme_le=i["ferme_le"] if ferme and ferme <= d else None))
         releve = calculer(dict(donnees, items=etat), cfg, hist, d)["releve"]
         hist.append(releve)
-        d += dt.timedelta(days=7)
     return donnees, hist
 
 
@@ -924,7 +930,7 @@ def main() -> int:
         donnees, historique = donnees_demo(cfg, aujourd_hui)
         depot = "démonstration (données fictives)"
     else:
-        aujourd_hui = jour(args.date) if args.date else dt.date.today()
+        aujourd_hui = jour(args.date) if args.date else dt.datetime.now(FUSEAU).date()
         jeton, cle = os.environ.get("GITHUB_TOKEN"), os.environ.get("LINEAR_API_KEY")
         if not jeton or not cle:
             print("GITHUB_TOKEN ou LINEAR_API_KEY manquant.", file=sys.stderr)
@@ -946,7 +952,8 @@ def main() -> int:
                                                      f"https://github.com/{cfg['depot']}/actions/workflows/kpi.yml"),
                                            encoding="utf-8")
     Path("resume.md").write_text(resume_markdown(resultat), encoding="utf-8")
-    if not args.demo:
+    # Le ticket « Alerte KPI » se traite au point d'équipe : seul le relevé planifié du mercredi y écrit.
+    if not args.demo and os.environ.get("GITHUB_EVENT_NAME") == "schedule" and aujourd_hui.weekday() == 2:
         alerter_linear(cle, cfg, alertes_markdown(resultat))
     print(resume_markdown(resultat))
     return 0
