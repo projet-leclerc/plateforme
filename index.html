@@ -1,52 +1,114 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Indicateurs du projet</title>
+<title>Suivi du projet, relevé du 17/12/2026</title>
 <style>
-:root { color-scheme: light; --fond:#f7f7f5; --surface:#fff; --texte:#191919; --texte2:#666; --trait:#e3e3e0;
-  --s1:#257de0; --s2:#f47230; --neutre:#9c9c9c; --ok:#0aac23; --att:#fbb315; --grave:#f18a59; --crit:#dc3c3d; }
-@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --fond:#111; --surface:#191919; --texte:#efefef;
-  --texte2:#9c9c9c; --trait:#2e2e2e; --s1:#338ced; --s2:#e76624; --neutre:#6b6b6b; } }
-* { box-sizing: border-box; }
-body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--fond); color:var(--texte); }
-main { max-width:1120px; margin:0 auto; padding:32px 20px 60px; }
-h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:18px; margin:36px 0 12px; }
-.sous { color:var(--texte2); margin:0; }
-.grille-tuiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
-.tuile { background:var(--surface); border:1px solid var(--trait); border-radius:10px; padding:14px 16px; }
-.tuile header { display:flex; justify-content:space-between; font-size:12px; color:var(--texte2); }
-.tuile h3 { font-size:14px; font-weight:600; margin:6px 0 2px; }
-.valeur { font-size:28px; font-weight:650; margin:2px 0; font-variant-numeric:tabular-nums; }
-.cible,.detail { font-size:12.5px; color:var(--texte2); margin:2px 0; }
-.etat { font-weight:600; padding:1px 8px; border-radius:99px; border:1px solid currentColor; }
-.e-ok { color:var(--ok); } .e-attention { color:#b07a00; } .e-alerte { color:var(--crit); } .e-nd,.e-info { color:var(--texte2); }
-@media (prefers-color-scheme: dark) { .e-attention { color:var(--att); } }
-.carte { background:var(--surface); border:1px solid var(--trait); border-radius:10px; padding:16px; }
-.graphe { width:100%; height:auto; display:block; }
-.grille { stroke:var(--trait); stroke-width:1; } .jalon { stroke:var(--trait); stroke-dasharray:3 4; }
-.axe { fill:var(--texte2); font-size:11px; } .etiq { fill:var(--texte); font-size:12px; }
-polyline { fill:none; stroke-width:2; stroke-linejoin:round; }
-.s-fait { stroke:var(--s1); } .s-total { stroke:var(--s2); } .s-prevu { stroke:var(--neutre); stroke-dasharray:5 4; }
-.m-fait { fill:var(--s1); stroke:var(--surface); stroke-width:2; }
-.b-fait { fill:var(--s1); } .b-engage { fill:var(--neutre); opacity:.55; }
-.pt:hover circle { r:6; } .pt:hover rect.b-fait,.pt:hover rect.b-engage { opacity:.8; }
-.legende { display:flex; gap:18px; font-size:12.5px; color:var(--texte2); margin:0 0 8px; flex-wrap:wrap; }
-.legende i { display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:6px; }
-table { width:100%; border-collapse:collapse; font-size:13.5px; }
-td,th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--trait); }
-th { color:var(--texte2); font-weight:600; } a { color:var(--s1); }
-.vide { color:var(--texte2); } details summary { cursor:pointer; color:var(--texte2); margin-top:10px; }
-</style></head><body><main>
-<h1>Indicateurs du projet</h1>
-<p class="sous">Relevé automatique du 14/12/2026 · dépôt projet-leclerc/plateforme · fin prévue le 16/07/2027</p>
-<section><h2>Périmètre et délais</h2><div class="grille-tuiles"><article class="tuile"><header><span class="code">K1</span><span class="etat e-info">• Suivi</span></header><h3>Avancement du périmètre engagé</h3><p class="valeur">n.d.</p><p class="cible">Cible : 100 % à la fin de l&#x27;incrément 4</p><p class="detail">0 / 0 points terminés ; fonctionnalités indispensables : n.d. ; 16 ticket(s) sans estimation</p></article><article class="tuile"><header><span class="code">K2</span><span class="etat e-nd">– Non disponible</span></header><h3>Tenue du planning</h3><p class="valeur">n.d.</p><p class="cible">Cible : ≥ 0,90</p><p class="detail">0 points faits pour 0 prévus à date</p></article><article class="tuile"><header><span class="code">K3</span><span class="etat e-nd">– Non disponible</span></header><h3>Vélocité et date d&#x27;achèvement projetée</h3><p class="valeur">n.d.</p><p class="cible">Cible : achèvement ≤ 16/07/2027</p><p class="detail">pas encore d&#x27;itération terminée</p></article><article class="tuile"><header><span class="code">K4</span><span class="etat e-nd">– Non disponible</span></header><h3>Fiabilité des engagements d&#x27;itération</h3><p class="valeur">n.d.</p><p class="cible">Cible : ≥ 80 %</p><p class="detail">moyenne des 3 dernières itérations</p></article><article class="tuile"><header><span class="code">K5</span><span class="etat e-nd">– Non disponible</span></header><h3>Dérive du périmètre</h3><p class="valeur">n.d.</p><p class="cible">Cible : ≤ +10 %, tout ajout arbitré</p><p class="detail">0 points aujourd&#x27;hui contre 0 en référence</p></article></div></section><section><h2>Qualité</h2><div class="grille-tuiles"><article class="tuile"><header><span class="code">K6</span><span class="etat e-ok">✓ Conforme</span></header><h3>Réussite de l&#x27;intégration continue</h3><p class="valeur">100 %</p><p class="cible">Cible : ≥ 90 %</p><p class="detail">6 exécutions sur la branche principale, 30 j</p></article><article class="tuile"><header><span class="code">K7</span><span class="etat e-nd">– Non disponible</span></header><h3>Couverture des tests</h3><p class="valeur">n.d.</p><p class="cible">Cible : ≥ 70 %</p><p class="detail">lignes couvertes, dernier rapport de CI</p></article><article class="tuile"><header><span class="code">K8</span><span class="etat e-ok">✓ Conforme</span></header><h3>Anomalies bloquantes ouvertes</h3><p class="valeur">0</p><p class="cible">Cible : 0</p><p class="detail">Bloquante: 0 ; Majeure: 0 ; Mineure: 0 ; Non qualifiée: 0</p></article><article class="tuile"><header><span class="code">K9</span><span class="etat e-nd">– Non disponible</span></header><h3>Délai médian de correction</h3><p class="valeur">n.d.</p><p class="cible">Cible : ≤ 5 jours</p><p class="detail">0 anomalies fermées sur 30 j</p></article></div></section><section><h2>Développement et revue</h2><div class="grille-tuiles"><article class="tuile"><header><span class="code">K10</span><span class="etat e-nd">– Non disponible</span></header><h3>Pull requests relues par un humain</h3><p class="valeur">n.d.</p><p class="cible">Cible : 100 %</p><p class="detail">0 PR fusionnées depuis le début ; part de l&#x27;agent : n.d.</p></article><article class="tuile"><header><span class="code">K11</span><span class="etat e-nd">– Non disponible</span></header><h3>Délai médian de revue</h3><p class="valeur">n.d.</p><p class="cible">Cible : ≤ 48 h</p><p class="detail">0 PR fusionnées sur 30 j</p></article></div></section><section><h2>Client et budget</h2><div class="grille-tuiles"><article class="tuile"><header><span class="code">K12</span><span class="etat e-nd">– Non disponible</span></header><h3>Validation en recette client</h3><p class="valeur">n.d.</p><p class="cible">Cible : ≥ 80 %</p><p class="detail">0 validée(s), 0 refusée(s)</p></article><article class="tuile"><header><span class="code">K13</span><span class="etat e-nd">– Non disponible</span></header><h3>Satisfaction des référents adhérents</h3><p class="valeur">n.d.</p><p class="cible">Cible : ≥ 4 / 5</p><p class="detail">saisie manuelle, suivi interne non publié</p></article><article class="tuile"><header><span class="code">K14</span><span class="etat e-nd">– Non disponible</span></header><h3>Écart de charge</h3><p class="valeur">n.d.</p><p class="cible">Cible : ≤ +10 %</p><p class="detail">saisie manuelle, suivi interne non publié</p></article><article class="tuile"><header><span class="code">K15</span><span class="etat e-info">• Suivi</span></header><h3>Minutes de CI consommées</h3><p class="valeur">4 min</p><p class="cible">Cible : suivi de tendance (sobriété)</p><p class="detail">toutes les exécutions sur 30 j, durée approchée</p></article></div></section>
-<h2>Burn-up du périmètre engagé (points)</h2>
-<div class="carte"><p class="legende"><span><i style="background:var(--s1)"></i>Terminé</span>
-<span><i style="background:var(--s2)"></i>Périmètre total</span><span><i style="background:var(--neutre)"></i>Prévu à date</span></p>
-<p class="vide">Le burn-up s'affichera après deux relevés hebdomadaires.</p>
-<details><summary>Voir les relevés en tableau</summary><table><tr><th>Date</th><th>Terminé</th><th>Prévu à date</th><th>Périmètre</th></tr><tr><td>14/12/2026</td><td>0</td><td>0</td><td>0</td></tr></table></details></div>
-<h2>Vélocité par itération (points)</h2>
-<div class="carte"><p class="legende"><span><i style="background:var(--neutre);opacity:.55;height:10px"></i>Engagés en début d'itération</span>
-<span><i style="background:var(--s1);height:10px"></i>Terminés</span></p><p class="vide">La vélocité s'affichera à la fin de la première itération.</p></div>
-<h2>Anomalies ouvertes</h2>
-<div class="carte"><table><tr><th>Sévérité</th><th>Ticket</th></tr><tr><td colspan="2">Aucune anomalie ouverte.</td></tr></table></div>
+:root { color-scheme: light; --bleu:#0066cc; --bleu-survol:#0059b3; --bleu-nuit:#0a3561; --bleu-clair:#cce0f5; --orange:#ff6633;
+  --texte:#212529; --texte2:#606060; --filet:#e7e7e7; --fond:#f6f6f6; --blanc:#fff; --gris:#8a8f94; --rayon:6px; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.5 "Roboto", Arial, sans-serif; background:var(--fond); color:var(--texte); }
+a { color:var(--bleu); } a:hover { color:var(--bleu-survol); }
+p, h1, h2 { margin:0; }
+h1 { font-size:32px; line-height:1.1; font-weight:700; letter-spacing:-.01em; }
+h2 { font-size:18px; font-weight:700; }
+.sec { color:var(--texte2); font-size:14px; }
+.entete { background:var(--blanc); border-bottom:1px solid var(--filet); }
+.entete > div { max-width:1180px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; gap:4px 32px; justify-content:space-between; align-items:center; }
+.releve { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+.maj { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border:1px solid var(--bleu); border-radius:var(--rayon); font-size:14px; font-weight:500; text-decoration:none; }
+.maj:hover { background:var(--bleu); color:var(--blanc); }
+.maj:focus-visible { outline:2px solid var(--bleu-nuit); outline-offset:2px; }
+main { max-width:1180px; margin:0 auto; padding:28px 20px 48px; display:flex; flex-direction:column; gap:28px; }
+.ligne { display:flex; flex-direction:column; gap:24px; }
+.resume { display:flex; flex-direction:column; gap:16px; }
+.carte { background:var(--blanc); border-radius:var(--rayon); padding:20px; display:flex; flex-direction:column; gap:16px; min-width:0; }
+.tete { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 16px; align-items:baseline; }
+.alerte { background:var(--blanc); border-radius:var(--rayon); padding:16px 18px; display:flex; gap:12px; align-items:flex-start; box-shadow:inset 0 0 0 1px #f3c9c8; }
+.alerte .icone { width:22px; height:22px; }
+.alerte-titre { font-weight:700; font-size:16px; margin-bottom:2px; }
+.completer { display:flex; gap:8px; align-items:flex-start; font-size:14px; }
+.completer .icone { margin-top:3px; }
+.icone { flex:none; }
+.frise { position:relative; padding-top:30px; }
+.repere { position:absolute; top:0; height:84px; width:2px; margin-left:-1px; background:var(--bleu-nuit); z-index:1; }
+.repere span { position:absolute; top:0; left:50%; transform:translateX(-50%); background:var(--bleu-nuit); color:#fff; font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px; white-space:nowrap; }
+.repere.a-gauche span { left:0; transform:none; } .repere.a-droite span { left:auto; right:0; transform:none; }
+.bandeau { position:relative; height:48px; }
+.seg { position:absolute; top:0; bottom:0; }
+.seg:first-child { border-radius:var(--rayon) 0 0 var(--rayon); } .seg:last-child { border-radius:0 var(--rayon) var(--rayon) 0; }
+.etiquettes { position:relative; height:40px; margin-top:8px; font-size:13px; line-height:1.4; }
+.etiq-inc { position:absolute; top:0; white-space:nowrap; overflow:hidden; }
+.etiq-inc strong { display:block; } .etiq-inc .dates { color:var(--texte2); }
+.chiffres { display:flex; flex-wrap:wrap; gap:16px 36px; border-top:1px solid var(--filet); padding-top:16px; }
+.chiffre { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+.chiffres .sec { font-size:13px; max-width:24ch; }
+.cycle { font-size:14px; border-top:1px solid var(--filet); padding-top:14px; }
+.legende { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:13px; color:var(--texte2); }
+.legende span { display:inline-flex; align-items:center; gap:6px; }
+.legende i { display:inline-block; width:16px; border-top:2px solid; }
+.legende i.barre { width:10px; height:10px; border:0; border-radius:2px; }
+.defile { overflow-x:auto; max-width:100%; }
+.graphe { display:block; width:100%; min-width:640px; height:auto; } .graphe.etroit { min-width:440px; }
+.grille { stroke:var(--filet); } .base { stroke:#c9ced3; } .jalon { stroke:#d5d9dd; stroke-dasharray:3 4; }
+.axe { fill:var(--texte2); font-size:12px; } .etiq { fill:var(--texte); font-size:13px; font-weight:700; }
+polyline { fill:none; stroke-linejoin:round; }
+.s-fait { stroke:var(--bleu); stroke-width:2.5; } .s-total { stroke:var(--orange); stroke-width:2; }
+.s-prevu { stroke:var(--gris); stroke-width:1.5; stroke-dasharray:6 4; }
+.s-projection { stroke:var(--bleu); stroke-width:1.5; stroke-dasharray:2 5; stroke-linecap:round; }
+.m-fait { fill:var(--bleu); stroke:var(--blanc); stroke-width:2; }
+.b-fait { fill:var(--bleu); } .b-engage { fill:#b9c2cb; }
+.pt:hover circle { r:6; } .pt:hover rect { opacity:.8; }
+.t { width:100%; border-collapse:collapse; font-size:14px; }
+.t th, .t td { text-align:left; padding:11px 12px; border-bottom:1px solid var(--filet); vertical-align:top; }
+.t thead th { font-weight:500; color:var(--texte2); padding-top:0; }
+.t tbody th { font-weight:500; }
+.t tbody tr:last-child > * { border-bottom:0; }
+.t .num { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+.indicateurs { min-width:720px; table-layout:fixed; }
+.indicateurs thead th:nth-child(1) { width:15%; } .indicateurs thead th:nth-child(2) { width:31%; }
+.indicateurs thead th:nth-child(3) { width:12%; } .indicateurs thead th:nth-child(4) { width:16%; }
+.indicateurs thead th:nth-child(5) { width:26%; }
+.etat { display:inline-flex; gap:6px; align-items:center; font-weight:500; }
+details summary { cursor:pointer; color:var(--bleu); font-size:14px; padding:12px 12px 4px; }
+details[open] summary { margin-bottom:8px; }
+.vide { color:var(--texte2); }
+footer { font-size:13px; color:var(--texte2); border-top:1px solid var(--filet); padding-top:16px; }
+@media (min-width:760px) {
+  .entete > div { padding:16px 32px; }
+  main { padding:40px 32px 64px; gap:36px; }
+  .carte { padding:28px; }
+  h1 { font-size:44px; }
+  .ligne { flex-direction:row; align-items:stretch; }
+  .ligne > * { flex:1 1 0; } .ligne > .large { flex-grow:1.4; } .planning { align-self:flex-start; }
+}
+@media (max-width:599px) { .etiq-inc .long, .etiq-inc .dates { display:none; } }
+</style></head><body>
+<header class="entete"><div><p><strong>Plateforme décisionnelle, suivi du projet</strong></p>
+<div class="releve"><p class="sec">Relevé du jeudi 17 décembre 2026, projet-leclerc/plateforme</p>
+<a class="maj" href="https://github.com/projet-leclerc/plateforme/actions/workflows/kpi.yml" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>Mettre à jour</a></div></div></header>
+<main>
+<section class="ligne">
+<div class="resume"><h1>Aucun indicateur en alerte</h1>
+<p class="sec">Sur les 15 indicateurs : 3 conformes, 2 en simple suivi, 10 non disponibles.</p></div>
+<div class="carte large planning"><div class="tete"><h2>Où en est le planning</h2><p class="sec">Incrément 0 le lundi 1er mars 2027, dans 11 semaines</p></div>
+<div class="frise"><div class="repere a-gauche" style="left:0.00%"><span>Aujourd'hui</span></div>
+<div class="bandeau"><div class="seg" style="left:0.00%;width:8.70%;background:linear-gradient(90deg,var(--bleu) 0.0%,var(--bleu-clair) 0.0%)"></div><div class="seg" style="left:10.14%;width:18.84%;background:linear-gradient(90deg,var(--bleu) 0.0%,var(--bleu-clair) 0.0%)"></div><div class="seg" style="left:30.43%;width:18.84%;background:linear-gradient(90deg,var(--bleu) 0.0%,var(--bleu-clair) 0.0%)"></div><div class="seg" style="left:50.72%;width:18.84%;background:linear-gradient(90deg,var(--bleu) 0.0%,var(--bleu-clair) 0.0%)"></div><div class="seg" style="left:71.01%;width:28.99%;background:linear-gradient(90deg,var(--bleu) 0.0%,var(--bleu-clair) 0.0%)"></div></div><div class="etiquettes"><div class="etiq-inc" style="left:0.00%;width:8.70%"><strong>0</strong></div><div class="etiq-inc" style="left:10.14%;width:18.84%"><strong><span class="long">Incrément </span>1</strong><span class="dates">15/03 au 09/04</span></div><div class="etiq-inc" style="left:30.43%;width:18.84%"><strong><span class="long">Incrément </span>2</strong><span class="dates">12/04 au 07/05</span></div><div class="etiq-inc" style="left:50.72%;width:18.84%"><strong><span class="long">Incrément </span>3</strong><span class="dates">10/05 au 04/06</span></div><div class="etiq-inc" style="left:71.01%;width:28.99%"><strong><span class="long">Incrément </span>4</strong><span class="dates">07/06 au 16/07</span></div></div></div>
+<div class="chiffres"><div><p class="chiffre">26 %</p><p class="sec">du périmètre terminé, 16 points sur 62</p></div><div><p class="chiffre">n.d.</p><p class="sec">fin projetée : pas encore d'itération terminée</p></div><div><p class="chiffre">n.d.</p><p class="sec">vélocité : pas encore d'itération terminée</p></div></div><p class="cycle"><strong>Cycle 1</strong>, en cours, se termine le mercredi 30 décembre 2026 : 38 points engagés, 0 terminés.</p></div>
+</section>
+<section class="carte"><div class="tete"><h2>Burn-up du périmètre engagé (points)</h2>
+<p class="legende"><span><i style="border-color:var(--bleu)"></i>Terminé</span><span><i style="border-color:var(--orange)"></i>Périmètre</span>
+<span><i style="border-top:2px dashed var(--gris)"></i>Prévu à date</span></p></div>
+<div class="defile"><svg viewBox="0 0 760 300" class="graphe" role="img" aria-label="Burn-up : 16 points terminés sur 62 au 17/12/2026, pour 0 prévus à date"><line x1="48" x2="736" y1="264.0" y2="264.0" class="base"/><text x="40" y="268.0" class="axe" text-anchor="end">0</text><line x1="48" x2="736" y1="209.5" y2="209.5" class="grille"/><text x="40" y="213.5" class="axe" text-anchor="end">16</text><line x1="48" x2="736" y1="154.9" y2="154.9" class="grille"/><text x="40" y="158.9" class="axe" text-anchor="end">31</text><line x1="48" x2="736" y1="100.4" y2="100.4" class="grille"/><text x="40" y="104.4" class="axe" text-anchor="end">46</text><line x1="48" x2="736" y1="45.8" y2="45.8" class="grille"/><text x="40" y="49.8" class="axe" text-anchor="end">62</text><line x1="330.9" x2="330.9" y1="24" y2="264" class="jalon"/><text x="330.9" y="288" class="axe" text-anchor="middle">fin inc. 0</text><line x1="420.9" x2="420.9" y1="24" y2="264" class="jalon"/><text x="420.9" y="288" class="axe" text-anchor="middle">fin inc. 1</text><line x1="511.0" x2="511.0" y1="24" y2="264" class="jalon"/><text x="511.0" y="288" class="axe" text-anchor="middle">fin inc. 2</text><line x1="601.0" x2="601.0" y1="24" y2="264" class="jalon"/><text x="601.0" y="288" class="axe" text-anchor="middle">fin inc. 3</text><line x1="736.0" x2="736.0" y1="24" y2="264" class="jalon"/><text x="736.0" y="288" class="axe" text-anchor="middle">fin inc. 4</text><polyline points="48.0,264.0 57.6,264.0" class="s-prevu"/><polyline points="48.0,264.0 57.6,45.8" class="s-total"/><polyline points="48.0,264.0 57.6,207.7" class="s-fait"/><g class="pt"><rect x="49.6" y="24" width="16" height="240" fill="transparent"/><circle cx="57.6" cy="207.7" r="4" class="m-fait"/><title>17/12 : 16 faits, 0 prévus, 62 au périmètre</title></g><text x="67.6" y="225.7" class="etiq" text-anchor="start">16 terminés</text><text x="67.6" y="37.8" class="etiq" text-anchor="start">62 au périmètre</text></svg></div>
+<details><summary>Voir les relevés en tableau</summary><div class="defile"><table class="t"><thead><tr><th scope="col">Date</th>
+<th scope="col">Terminé</th><th scope="col">Prévu à date</th><th scope="col">Périmètre</th></tr></thead><tbody><tr><td>17/12/2026</td><td>16</td><td>0</td><td>62</td></tr><tr><td>14/12/2026</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></details>
+</section>
+<section class="carte"><h2>Les 15 indicateurs</h2><div class="defile"><table class="t indicateurs"><thead><tr><th scope="col">État</th><th scope="col">Indicateur</th><th scope="col" class="num">Valeur</th><th scope="col">Cible</th><th scope="col">Détail</th></tr></thead><tbody><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><circle cx="7" cy="7" r="2" fill="#606060"/></svg>Suivi</span></td><th scope="row">K1 Avancement du périmètre engagé</th><td class="num">26 %</td><td class="sec">100 % à la fin de l&#x27;incrément 4</td><td class="sec">16 / 62 points terminés ; fonctionnalités indispensables : 25 %</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><path d="M4.5 7h5" stroke="#606060" stroke-width="1.5" stroke-linecap="round"/></svg>Non disponible</span></td><th scope="row">K2 Tenue du planning</th><td class="num">n.d.</td><td class="sec">≥ 0,90</td><td class="sec">16 points faits pour 0 prévus à date</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><path d="M4.5 7h5" stroke="#606060" stroke-width="1.5" stroke-linecap="round"/></svg>Non disponible</span></td><th scope="row">K3 Vélocité et date d&#x27;achèvement projetée</th><td class="num">n.d.</td><td class="sec">achèvement ≤ 16/07/2027</td><td class="sec">pas encore d&#x27;itération terminée</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><path d="M4.5 7h5" stroke="#606060" stroke-width="1.5" stroke-linecap="round"/></svg>Non disponible</span></td><th scope="row">K4 Fiabilité des engagements d&#x27;itération</th><td class="num">n.d.</td><td class="sec">≥ 80 %</td><td class="sec">moyenne des 3 dernières itérations</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="#1c781a"/><path d="M4 7.2l2 2 4-4.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Conforme</span></td><th scope="row">K5 Dérive du périmètre</th><td class="num">+0 %</td><td class="sec">≤ +10 %, tout ajout arbitré</td><td class="sec">62 points aujourd&#x27;hui contre 62 en référence</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="#1c781a"/><path d="M4 7.2l2 2 4-4.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Conforme</span></td><th scope="row">K6 Réussite de l&#x27;intégration continue</th><td class="num">100 %</td><td class="sec">≥ 90 %</td><td class="sec">11 exécutions sur la branche principale, 30 j</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><path d="M4.5 7h5" stroke="#606060" stroke-width="1.5" stroke-linecap="round"/></svg>Non disponible</span></td><th scope="row">K7 Couverture des tests</th><td class="num">n.d.</td><td class="sec">≥ 70 %</td><td class="sec">lignes couvertes, dernier rapport de CI</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="#1c781a"/><path d="M4 7.2l2 2 4-4.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Conforme</span></td><th scope="row">K8 Anomalies bloquantes ouvertes</th><td class="num">0</td><td class="sec">0</td><td class="sec">Bloquante: 0 ; Majeure: 0 ; Mineure: 0 ; Non qualifiée: 0</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><path d="M4.5 7h5" stroke="#606060" stroke-width="1.5" stroke-linecap="round"/></svg>Non disponible</span></td><th scope="row">K9 Délai médian de correction</th><td class="num">n.d.</td><td class="sec">≤ 5 jours</td><td class="sec">0 anomalies fermées sur 30 j</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><path d="M4.5 7h5" stroke="#606060" stroke-width="1.5" stroke-linecap="round"/></svg>Non disponible</span></td><th scope="row">K10 Pull requests relues par un humain</th><td class="num">n.d.</td><td class="sec">100 %</td><td class="sec">0 PR fusionnées depuis le début ; part de l&#x27;agent : n.d.</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><path d="M4.5 7h5" stroke="#606060" stroke-width="1.5" stroke-linecap="round"/></svg>Non disponible</span></td><th scope="row">K11 Délai médian de revue</th><td class="num">n.d.</td><td class="sec">≤ 48 h</td><td class="sec">0 PR fusionnées sur 30 j</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><path d="M4.5 7h5" stroke="#606060" stroke-width="1.5" stroke-linecap="round"/></svg>Non disponible</span></td><th scope="row">K12 Validation en recette client</th><td class="num">n.d.</td><td class="sec">≥ 80 %</td><td class="sec">0 validée(s), 0 refusée(s)</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><path d="M4.5 7h5" stroke="#606060" stroke-width="1.5" stroke-linecap="round"/></svg>Non disponible</span></td><th scope="row">K13 Satisfaction des référents adhérents</th><td class="num">n.d.</td><td class="sec">≥ 4 / 5</td><td class="sec">saisie manuelle, suivi interne non publié</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><path d="M4.5 7h5" stroke="#606060" stroke-width="1.5" stroke-linecap="round"/></svg>Non disponible</span></td><th scope="row">K14 Écart de charge</th><td class="num">n.d.</td><td class="sec">≤ +10 %</td><td class="sec">saisie manuelle, suivi interne non publié</td></tr><tr><td><span class="etat"><svg class="icone" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#606060" stroke-width="1.5"/><circle cx="7" cy="7" r="2" fill="#606060"/></svg>Suivi</span></td><th scope="row">K15 Minutes de CI consommées</th><td class="num">6 min</td><td class="sec">suivi de tendance (sobriété)</td><td class="sec">toutes les exécutions sur 30 j, durée approchée</td></tr></tbody></table></div></section>
+<section class="ligne">
+<div class="carte large"><div class="tete"><h2>Vélocité par itération (points)</h2>
+</div>
+<div class="defile"><p class="vide">La vélocité s'affichera à la fin de la première itération.</p></div></div>
+<div class="carte"><h2>Anomalies ouvertes</h2>
+<div class="defile"><table class="t"><thead><tr><th scope="col">Ticket</th><th scope="col">Sévérité</th></tr></thead><tbody><tr><td colspan="2">Aucune anomalie ouverte.</td></tr></tbody></table></div>
+<p class="sec">Délai médian de correction : n.d., cible ≤ 5 jours.</p></div>
+</section>
+<footer>Relevé automatique chaque matin, du lundi au vendredi, à partir de Linear et de GitHub. Pour des chiffres plus frais dans la journée : « Mettre à jour » ouvre GitHub, cliquer sur Run workflow (accès en écriture au dépôt requis), puis recharger cette page deux minutes plus tard. Les titres des tickets, la satisfaction des référents et la charge ne sont pas publiés.</footer>
 </main></body></html>

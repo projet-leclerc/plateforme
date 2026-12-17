@@ -1,15 +1,15 @@
 {
- "date": "2026-12-14",
+ "date": "2026-12-17",
  "kpi": [
   {
    "famille": "Périmètre et délais",
    "code": "K1",
    "nom": "Avancement du périmètre engagé",
-   "valeur": "n.d.",
-   "brut": null,
+   "valeur": "26 %",
+   "brut": 0.25806451612903225,
    "cible": "100 % à la fin de l'incrément 4",
    "statut": "info",
-   "detail": "0 / 0 points terminés ; fonctionnalités indispensables : n.d. ; 16 ticket(s) sans estimation"
+   "detail": "16 / 62 points terminés ; fonctionnalités indispensables : 25 %"
   },
   {
    "famille": "Périmètre et délais",
@@ -19,7 +19,7 @@
    "brut": null,
    "cible": "≥ 0,90",
    "statut": "nd",
-   "detail": "0 points faits pour 0 prévus à date"
+   "detail": "16 points faits pour 0 prévus à date"
   },
   {
    "famille": "Périmètre et délais",
@@ -45,11 +45,11 @@
    "famille": "Périmètre et délais",
    "code": "K5",
    "nom": "Dérive du périmètre",
-   "valeur": "n.d.",
-   "brut": null,
+   "valeur": "+0 %",
+   "brut": 0.0,
    "cible": "≤ +10 %, tout ajout arbitré",
-   "statut": "nd",
-   "detail": "0 points aujourd'hui contre 0 en référence"
+   "statut": "ok",
+   "detail": "62 points aujourd'hui contre 62 en référence"
   },
   {
    "famille": "Qualité",
@@ -59,7 +59,7 @@
    "brut": 1.0,
    "cible": "≥ 90 %",
    "statut": "ok",
-   "detail": "6 exécutions sur la branche principale, 30 j"
+   "detail": "11 exécutions sur la branche principale, 30 j"
   },
   {
    "famille": "Qualité",
@@ -145,8 +145,8 @@
    "famille": "Client et budget",
    "code": "K15",
    "nom": "Minutes de CI consommées",
-   "valeur": "4 min",
-   "brut": 3.5166666666666666,
+   "valeur": "6 min",
+   "brut": 5.733333333333333,
    "cible": "suivi de tendance (sobriété)",
    "statut": "info",
    "detail": "toutes les exécutions sur 30 j, durée approchée"
@@ -181,5 +181,18 @@
    "debut": "2027-06-07",
    "fin": "2027-07-16"
   }
- ]
+ ],
+ "projection": null,
+ "iteration": {
+  "titre": "Cycle 1",
+  "debut": "2026-12-17",
+  "fin": "2026-12-30",
+  "engages": 38,
+  "faits": 0
+ },
+ "a_completer": {
+  "sans_estimation": 0,
+  "sans_priorite": 0,
+  "hors_increment": 0
+ }
 }
