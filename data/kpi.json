@@ -1,5 +1,5 @@
 {
- "date": "2026-12-18",
+ "date": "2026-12-21",
  "kpi": [
   {
    "famille": "Périmètre et délais",
@@ -59,7 +59,7 @@
    "brut": 1.0,
    "cible": "≥ 90 %",
    "statut": "ok",
-   "detail": "11 exécutions sur la branche principale, 30 j"
+   "detail": "6 exécutions sur la branche principale, 30 j"
   },
   {
    "famille": "Qualité",
@@ -145,8 +145,8 @@
    "famille": "Client et budget",
    "code": "K15",
    "nom": "Minutes de CI consommées",
-   "valeur": "6 min",
-   "brut": 5.733333333333333,
+   "valeur": "3 min",
+   "brut": 3.033333333333333,
    "cible": "suivi de tendance (sobriété)",
    "statut": "info",
    "detail": "toutes les exécutions sur 30 j, durée approchée"
@@ -187,7 +187,7 @@
   "titre": "Cycle 1",
   "debut": "2026-12-17",
   "fin": "2026-12-30",
-  "engages": 38,
+  "engages": 41,
   "faits": 0
  },
  "a_completer": {
