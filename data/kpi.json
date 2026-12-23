@@ -1,5 +1,5 @@
 {
- "date": "2026-12-22",
+ "date": "2026-12-23",
  "kpi": [
   {
    "famille": "Périmètre et délais",
@@ -9,7 +9,7 @@
    "brut": 0.25806451612903225,
    "cible": "100 % à la fin de l'incrément 4",
    "statut": "info",
-   "detail": "16 / 62 points terminés ; fonctionnalités indispensables : 25 %"
+   "detail": "16 / 62 points terminés ; fonctionnalités indispensables : 25 % ; 31 ticket(s) sans estimation"
   },
   {
    "famille": "Périmètre et délais",
@@ -191,7 +191,7 @@
   "faits": 0
  },
  "a_completer": {
-  "sans_estimation": 0,
+  "sans_estimation": 18,
   "sans_priorite": 0,
   "hors_increment": 0
  }
