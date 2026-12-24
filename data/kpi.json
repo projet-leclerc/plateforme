@@ -1,15 +1,15 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "kpi": [
   {
    "famille": "Périmètre et délais",
    "code": "K1",
    "nom": "Avancement du périmètre engagé",
-   "valeur": "26 %",
-   "brut": 0.25806451612903225,
+   "valeur": "34 %",
+   "brut": 0.3387096774193548,
    "cible": "100 % à la fin de l'incrément 4",
    "statut": "info",
-   "detail": "16 / 62 points terminés ; fonctionnalités indispensables : 25 % ; 31 ticket(s) sans estimation"
+   "detail": "21 / 62 points terminés ; fonctionnalités indispensables : 35 % ; 31 ticket(s) sans estimation"
   },
   {
    "famille": "Périmètre et délais",
@@ -19,7 +19,7 @@
    "brut": null,
    "cible": "≥ 0,90",
    "statut": "nd",
-   "detail": "16 points faits pour 0 prévus à date"
+   "detail": "21 points faits pour 0 prévus à date"
   },
   {
    "famille": "Périmètre et délais",
@@ -188,7 +188,7 @@
   "debut": "2026-12-17",
   "fin": "2026-12-30",
   "engages": 44,
-  "faits": 0
+  "faits": 5
  },
  "a_completer": {
   "sans_estimation": 18,
